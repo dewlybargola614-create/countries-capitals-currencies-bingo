@@ -73,6 +73,20 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
 .pl.used{background:#262a4d;color:#4b5080;box-shadow:none;cursor:default;transform:none}
 #pickHint{font-family:var(--head);font-weight:600;font-size:2.4vh;color:var(--soft);margin-bottom:1vh}
 #planetBox{flex:1;display:flex;flex-direction:column;justify-content:center}
+#action{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;text-align:center;border-color:var(--gold)}
+#action .mini{display:flex;align-items:center;gap:1vw;background:#fff;color:#1b1f4a;border-radius:2vh;padding:1.2vh 1.2vw;width:100%}
+#action .mini .ic{font-size:6vh;line-height:1}
+#action .mini .nm{font-family:var(--head);font-weight:700;font-size:3vh;text-align:left}
+#action .mini .ds{font-weight:700;font-size:2.1vh;text-align:left;line-height:1.25}
+#action .mini .zh{color:#6a6f8f;font-size:1.9vh;display:block}
+#amsg{font-family:var(--head);font-weight:500;font-size:2.9vh;color:#ffe7a3;line-height:1.35}
+#acb{display:flex;flex-direction:column;gap:1vh;width:100%}
+#acb .btn{font-size:2.8vh;padding:1.1vh 1vw;width:100%}
+#acb{gap:.8vh}
+.rocket.pick{cursor:pointer;animation:bob .8s infinite alternate}
+.rocket.pick::after{content:"";position:absolute;inset:-25%;border-radius:50%;border:.5vh dashed #fff;animation:spin 3s linear infinite}
+@keyframes bob{to{margin-top:-1%}}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- overlays ---------- */
 .ov{position:fixed;inset:0;z-index:10;background:rgba(4,6,24,.74);display:none;align-items:center;justify-content:center}
@@ -150,7 +164,8 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
     <div id="mapWrap"><div id="map"></div></div>
     <div id="side">
       <div class="box" id="turn"></div>
-      <div class="box"><div class="boxT">Teams <span class="zh" style="font-size:1.9vh">隊伍</span></div><div id="teams"></div></div>
+      <div class="box" id="teamBox"><div class="boxT">Teams <span class="zh" style="font-size:1.9vh">隊伍</span></div><div id="teams"></div></div>
+      <div class="box" id="action" style="display:none"></div>
       <div class="box" id="planetBox"><div id="pickHint">Pick a planet! <span class="zh">選一個星球！</span></div><div id="planets"></div></div>
     </div>
   </div>
@@ -287,7 +302,7 @@ function newGame(){
   const order=shuffle(CHALLENGES.map((_,i)=>i)), deck=shuffle(DECK);
   G={pos:Array(cfg.teams).fill(0),shield:Array(cfg.teams).fill(false),speaker:Array(cfg.teams).fill(0),turn:0,
      planets:order.map((c,k)=>({c,p:deck[k],used:false})),lastHit:null,over:false};
-  buildMap(); buildPlanets(); renderTurn(); placeRockets();
+  buildMap(); buildPlanets(); renderTurn(); placeRockets(); hideAction();
 }
 function buildPlanets(){
   const b=document.getElementById("planets"); b.innerHTML="";
@@ -386,36 +401,49 @@ function showPower(){
     <div id="msg"></div>
     <div class="btns" id="cb"><button class="btn b-gold" id="flipBtn">Open the card!</button></div>`;
   $("chal").classList.add("show");
-  $("flipBtn").onclick=()=>{ $("pc").classList.add("open"); $("cb").innerHTML=""; sfx.ok(); setTimeout(applyPower,850); };
+  $("flipBtn").onclick=()=>{ $("pc").classList.add("open"); $("cb").innerHTML=""; sfx.ok(); setTimeout(()=>{ closeChal(); showAction(); applyPower(); },1700); };
 }
 const tn=i=>`<span style="color:${COLORS[i]};font-weight:700">${esc(cfg.names[i])}</span>`;
 function blocked(i){ if(G.shield[i]){G.shield[i]=false;placeRockets();return true} return false; }
+function showAction(){
+  const pw=POWERS[cur.p.p];
+  $("action").innerHTML=`<div class="mini"><span class="ic">${pw.ic}</span><span><div class="nm">${pw.nm}</div><div class="ds">${pw.ds}<span class="zh">${pw.zh}</span></div></span></div>
+    <div id="amsg"></div><div id="acb"></div>`;
+  $("planetBox").style.display="none"; $("teamBox").style.display="none"; $("action").style.display="flex";
+}
+function hideAction(){ $("action").style.display="none"; $("planetBox").style.display="flex"; $("teamBox").style.display="block"; clearPick(); }
+function clearPick(){ document.querySelectorAll(".rocket.pick").forEach(r=>{r.classList.remove("pick");r.onclick=null}); }
 async function applyPower(){
   const t=cur.team, key=cur.p.p, pw=POWERS[key];
-  const done=(m,again)=>{ $("msg").innerHTML=m; $("cb").innerHTML=`<button class="btn b-gold" id="goBtn">${again?"Go again! ⚡":"Next team ▶"}</button>`;
-    $("goBtn").onclick=()=>again?(closeChal(),renderTurn()):endTurn(); };
-  if(key==="boost"||key==="lucky"){ const d=await move(t,key==="boost"?2:1); if(won(t)) return; return done(`${tn(t)} moves ${d} more step${d===1?"":"s"}!`); }
+  const done=(m,again)=>{ clearPick(); $("amsg").innerHTML=m; $("acb").innerHTML=`<button class="btn b-gold" id="goBtn">${again?"Go again! ⚡":"Next team ▶"}</button>`;
+    $("goBtn").onclick=()=>{ hideAction(); again?renderTurn():endTurn(); }; };
+  if(key==="boost"||key==="lucky"){ const d=await move(t,key==="boost"?2:1); if(won(t)){hideAction();return;} return done(`${tn(t)} moves ${d} more step${d===1?"":"s"}!`); }
   if(key==="oops") return done("Better luck next time!");
   if(key==="turbo") return done(`${tn(t)} goes again!`,true);
   if(key==="shield"){ G.shield[t]=true; placeRockets(); return done(`${tn(t)} has a shield! 🛡️`); }
   if(key==="meteor"){ const lines=[];
     await Promise.all([...Array(cfg.teams).keys()].filter(i=>i!==t).map(i=>{ if(blocked(i)){lines.push(`${tn(i)}: blocked by the shield!`);return 0} return move(i,-1); }));
-    return done("Meteor shower! ☄️"+(lines.length?`<br><span style="font-size:2.6vh">${lines.join("<br>")}</span>`:"")); }
+    return done("Meteor shower! ☄️"+(lines.length?`<br><span style="font-size:2.3vh">${lines.join("<br>")}</span>`:"")); }
   const others=[...Array(cfg.teams).keys()].filter(x=>x!==t);
   if(others.every(x=>x===G.lastHit)) G.lastHit=null;
-  $("msg").innerHTML=`Choose a team: <span class="zh">選一隊：</span>`+(G.lastHit!==null&&G.lastHit!==t?`<div class="note">${esc(cfg.names[G.lastHit])} was just hit, so you can't choose them.</div>`:"");
-  $("cb").innerHTML=others.map(x=>`<button class="btn" style="background:${COLORS[x]}" data-t="${x}" ${x===G.lastHit?"disabled":""}>${esc(cfg.names[x])}${G.shield[x]?" 🛡️":""}</button>`).join("");
-  $("cb").querySelectorAll("[data-t]").forEach(b=>b.onclick=async()=>{
-    const x=+b.dataset.t; G.lastHit=x; $("cb").innerHTML="";
+  const ok=others.filter(x=>x!==G.lastHit);
+  $("amsg").innerHTML=`Choose a team: <span class="zh">選一隊：</span><div style="font-size:2vh;color:var(--soft)">Tap a button or a rocket.</div>`+
+    (G.lastHit!==null&&G.lastHit!==t?`<div style="font-size:2vh;color:var(--soft)">${esc(cfg.names[G.lastHit])} was just hit, so you can't choose them.</div>`:"");
+  $("acb").innerHTML=others.map(x=>`<button class="btn" style="background:${COLORS[x]}" data-t="${x}" ${x===G.lastHit?"disabled":""}>${esc(cfg.names[x])} · ${G.pos[x]}/${cfg.steps}${G.shield[x]?" 🛡️":""}</button>`).join("");
+  let picked=false;
+  const choose=async x=>{
+    if(picked) return; picked=true; clearPick(); G.lastHit=x; $("acb").innerHTML="";
     if(blocked(x)) return done(`${tn(x)}'s shield blocks it! 🛡️`);
-    if(key==="hole"){ const a=G.pos[t]; G.pos[t]=G.pos[x]; G.pos[x]=a; sfx.down(); placeRockets(); await wait(400);
-      if(won(t)) return; return done(`${tn(t)} and ${tn(x)} swap places! 🌀`); }
+    if(key==="hole"){ const a=G.pos[t]; G.pos[t]=G.pos[x]; G.pos[x]=a; sfx.down(); placeRockets(); await wait(500);
+      if(won(t)){hideAction();return;} return done(`${tn(t)} and ${tn(x)} swap places! 🌀`); }
     const d=await move(x,-pw.n);
     done(d===0?`${tn(x)} is already on Earth!`:`${tn(x)} goes back ${-d} step${d===-1?"":"s"}!`);
-  });
+  };
+  $("acb").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>choose(+b.dataset.t));
+  ok.forEach(x=>{ const r=$("r"+x); r.classList.add("pick"); r.onclick=()=>choose(x); });
 }
 function endTurn(){
-  closeChal();
+  closeChal(); hideAction();
   if(G.planets.every(p=>p.used)){ const best=Math.max(...G.pos); G.over=true; return showWin(G.pos.indexOf(best),true); }
   G.turn=(cur.team+1)%cfg.teams; renderTurn();
 }
