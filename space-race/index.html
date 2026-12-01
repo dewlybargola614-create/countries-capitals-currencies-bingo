@@ -316,7 +316,7 @@ function renderTeams(){
 }
 function renderTurn(){
   const i=G.turn;
-  document.getElementById("turn").innerHTML=`<div class="who" style="color:${COLORS[i]}">${esc(cfg.names[i])}</div><div class="spk">🎤 Speaker: Student #${G.speaker[i]+1}</div>`;
+  document.getElementById("turn").innerHTML=`<div class="who" style="color:${COLORS[i]}">${esc(cfg.names[i])}</div><div class="spk">Your turn! <span class="zh" style="color:#ffe7a3">換你們了！</span></div>`;
   document.getElementById("turn").style.borderColor=COLORS[i];
   if(PTS.length) placeRockets();
 }
@@ -373,7 +373,7 @@ function openChallenge(k){
   $("noBtn").onclick=()=>answered(false);
 }
 function answered(ok){
-  const t=cur.team; cur.p.used=true; buildPlanets(); G.speaker[t]=(G.speaker[t]+1)%cfg.players;
+  const t=cur.team; cur.p.used=true; buildPlanets();
   $("cb").innerHTML="";
   if(ok){ sfx.ok(); closeChal(); move(t,1).then(()=>{ if(won(t)) return; setTimeout(showPower,250); }); }
   else{
@@ -465,7 +465,6 @@ function openSettings(){
   const seg=(k,vals,v)=>`<span class="seg" data-k="${k}">`+vals.map(x=>`<button class="${x===v?'on':''}" data-v="${x}">${x}</button>`).join("")+`</span>`;
   $("setCard").innerHTML=`<div class="prompt" style="text-align:center">Settings</div>
     <div class="row"><label>Number of teams</label>${seg("teams",[2,3,4,5,6],cfg.teams)}</div>
-    <div class="row"><label>Students per team</label>${seg("players",[3,4,5,6,7,8],cfg.players)}</div>
     <div class="row"><label>Steps to Mars</label>${seg("steps",[6,8,10,12],cfg.steps)}</div>
     <div class="row" style="align-items:flex-start"><label>Team names</label><div class="names" id="names"></div></div>
     <div class="note">Saving starts a new game.</div>
