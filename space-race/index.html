@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Race: Languages</title>
+<style>
+:root{
+  --en:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",cursive;
+  --zh:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+  --blue:#4FA3FF; --pink:#FF4F9A; --gold:#FFC93C; --panel:rgba(16,22,52,.86);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--en);color:#fff;background:#05061a;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 30% 20%,#1b2366 0%,#0a0d33 45%,#03041a 100%)}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+#app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;padding:1.2vh 1.6vw;gap:1.1vh}
+.zh{font-family:var(--zh);color:#b9c0dd;font-weight:400}
+
+/* top bar */
+#top{display:flex;align-items:center;gap:1.2vw}
+#title{font-size:3.1vh;font-weight:bold;letter-spacing:.06em;color:var(--gold);white-space:nowrap}
+#pattern{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:.7vw;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:1.4vh;padding:.7vh 1.4vw;font-size:3.3vh}
+.blank{display:inline-flex;flex-direction:column;align-items:center;min-width:9vw}
+.blank .line{width:100%;border-bottom:.45vh solid;height:3.3vh}
+.blank .hint{font-family:var(--zh);font-size:1.7vh;color:#b9c0dd;margin-top:.3vh}
+.blank.c .line{border-color:var(--blue)} .blank.l .line{border-color:var(--pink)}
+.iconbtn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:1.2vh;font-size:3vh;width:6vh;height:6vh;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.22)}
+
+/* turn banner */
+#turn{display:flex;justify-content:center;align-items:center;gap:1.4vw;font-size:3.2vh}
+#turn .who{padding:.5vh 1.6vw;border-radius:99px;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#turn .speaker{color:#ffe7a3}
+
+/* track */
+#track{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.12);border-radius:2vh;padding:.6vh 0;position:relative;min-height:0}
+.lane{display:flex;align-items:center;height:100%;max-height:11vh;position:relative;padding:0 1vw;border-radius:1.4vh;transition:background .3s}
+.lane.active{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.tname{width:12vw;flex:none;font-size:2.6vh;font-weight:bold;padding:.5vh .8vw;border-radius:99px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.road{flex:1;position:relative;height:100%;margin:0 4.5vw 0 4.5vw}
+.mini{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:1}
+.mini svg{width:100%;height:100%}
+.mini.e{width:5.5vh;height:5.5vh;left:0}
+.mini.m{width:7.5vh;height:7.5vh;left:100%}
+.dots{position:absolute;left:0;right:0;top:50%;display:flex;justify-content:space-between;transform:translateY(-50%)}
+.dot{width:1.1vh;height:1.1vh;border-radius:50%;background:rgba(255,255,255,.35)}
+.dot.end{opacity:0}
+.planetEnd{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1.6vh}
+.rocket{position:absolute;top:50%;width:9vh;height:6vh;transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.45,.05,.35,1);z-index:3}
+.rocket svg{width:100%;height:100%;overflow:visible}
+.rocket .flame{opacity:0;transform-origin:right center}
+.rocket.moving .flame{opacity:1;animation:fl .12s infinite alternate}
+.rocket.back{animation:shake .5s}
+@keyframes fl{from{transform:scaleX(.8)}to{transform:scaleX(1.25)}}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-50%) rotate(-12deg)}75%{transform:translate(-50%,-50%) rotate(12deg)}}
+.shield{position:absolute;top:50%;width:10.5vh;height:10.5vh;transform:translate(-50%,-50%);border-radius:50%;border:.5vh solid #7ef7ff;box-shadow:0 0 2vh #7ef7ff,inset 0 0 2vh #7ef7ff;transition:left .9s cubic-bezier(.45,.05,.35,1);pointer-events:none;z-index:2;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.pos{width:7vw;flex:none;text-align:right;font-size:2.4vh;color:#cfd6ff;white-space:nowrap}
+#earth,#mars{position:absolute;top:0;bottom:0;width:7vw;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}
+#earth svg,#mars svg{width:6.5vw;height:6.5vw;opacity:.95}
+.edgeLabel{position:absolute;bottom:.4vh;font-size:1.8vh;color:#cfd6ff}
+
+/* planets */
+#planets{display:grid;grid-template-columns:repeat(10,1fr);gap:1vh 1vw;padding:0 2vw}
+.pl{aspect-ratio:1;max-height:9.5vh;justify-self:center;border-radius:50%;border:none;cursor:pointer;font-family:var(--en);font-size:3.6vh;font-weight:bold;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45);box-shadow:inset -1vh -1vh 2vh rgba(0,0,0,.45),0 0 1.5vh rgba(255,255,255,.15);transition:transform .15s}
+.pl:hover{transform:scale(1.1)}
+.pl.used{filter:grayscale(1) brightness(.35);cursor:default;transform:none}
+#planetsHint{text-align:center;font-size:2.2vh;color:#cfd6ff}
+
+/* overlay */
+.ov{position:fixed;inset:0;z-index:10;background:rgba(3,4,20,.72);display:none;align-items:center;justify-content:center}
+.ov.show{display:flex}
+.card{background:var(--panel);border:3px solid rgba(255,255,255,.25);border-radius:3vh;padding:3vh 3vw;width:min(78vw,1250px);max-height:94vh;display:flex;flex-direction:column;align-items:center;gap:2vh;box-shadow:0 2vh 6vh rgba(0,0,0,.6);text-align:center}
+.tag{display:inline-block;padding:.6vh 1.8vw;border-radius:99px;font-size:2.8vh;font-weight:bold}
+.prompt{font-size:5vh;font-weight:bold;line-height:1.25}
+.prompt .zh{display:block;font-size:2.8vh;margin-top:.6vh}
+.media{display:flex;justify-content:center;align-items:center;min-height:0}
+.media img.flag{height:30vh;border:.5vh solid #fff;border-radius:.6vh;box-shadow:0 1vh 3vh rgba(0,0,0,.5)}
+.media img.photo{max-height:42vh;max-width:70vw;border-radius:1.6vh;box-shadow:0 1vh 3vh rgba(0,0,0,.5)}
+.play{width:22vh;height:22vh;border-radius:50%;border:none;background:#d0216e;color:#fff;font-size:10vh;cursor:pointer;box-shadow:0 0 0 1.2vh rgba(208,33,110,.35),0 1vh 3vh rgba(0,0,0,.5)}
+.play:active{transform:scale(.96)}
+.answer{display:none;font-size:4.2vh;line-height:1.35;background:rgba(255,255,255,.08);border-radius:1.6vh;padding:1.2vh 2vw}
+.answer.show{display:block}
+.answer b{color:var(--gold)}
+.answer .c{color:#fff;background:#2563C9;padding:0 .5vw;border-radius:.6vh}
+.answer .l{color:#fff;background:#D0216E;padding:0 .5vw;border-radius:.6vh}
+.btns{display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center}
+.btn{font-family:var(--en);font-size:3vh;font-weight:bold;border:none;border-radius:1.6vh;padding:1.4vh 2.4vw;cursor:pointer;color:#fff;box-shadow:0 .6vh 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(.4vh);box-shadow:0 .2vh 0 rgba(0,0,0,.35)}
+.b-show{background:#5b6bd6}.b-ok{background:#1fa463}.b-no{background:#d83a3a}.b-grey{background:#555c7a}.b-gold{background:#e9a400}
+.teamBtn{min-width:14vw}
+.teamBtn:disabled{opacity:.35;cursor:not-allowed}
+.small{font-size:2.3vh;color:#cfd6ff}
+
+/* power card */
+.flip{perspective:1200px}
+.pcard{width:34vh;height:44vh;position:relative;transform-style:preserve-3d;transition:transform .8s}
+.pcard.open{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:2.4vh;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;padding:2vh;border:.6vh solid #fff}
+.front{background:repeating-linear-gradient(45deg,#2b2f8f 0 2vh,#353ab0 2vh 4vh);font-size:12vh}
+.backf{transform:rotateY(180deg);background:#fff;color:#1b1f4a}
+.backf .ic{font-size:11vh;line-height:1}
+.backf .nm{font-size:4vh;font-weight:bold}
+.backf .ds{font-size:2.6vh;line-height:1.3}
+.backf .zh{color:#666;font-size:2.4vh}
+#msg{font-size:3.4vh;min-height:4vh;color:#ffe7a3}
+
+/* settings */
+.set{width:min(70vw,1000px);align-items:stretch;text-align:left}
+.row{display:flex;align-items:center;gap:1.4vw;font-size:2.8vh;flex-wrap:wrap}
+.row label{min-width:16vw}
+.seg button{font-family:var(--en);font-size:2.8vh;padding:.6vh 1.4vw;margin-right:.4vw;border-radius:1vh;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}
+.seg button.on{background:var(--gold);color:#1b1f4a;border-color:var(--gold);font-weight:bold}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh 1vw}
+.names input{font-family:var(--en);font-size:2.6vh;padding:.8vh .8vw;border-radius:1vh;border:none;width:100%}
+.rules{font-size:2.7vh;line-height:1.55}
+.rules .zh{font-size:2.3vh}
+.powerList{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vh 1.4vw;font-size:2.2vh}
+
+/* win */
+#win .card{border-color:var(--gold)}
+.big{font-size:8vh;font-weight:bold;color:var(--gold)}
+.confetti{position:fixed;top:-3vh;width:1.4vh;height:2.2vh;z-index:11;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="app">
+  <div id="top">
+    <div id="title">🚀 SPACE RACE</div>
+    <div id="pattern">
+      <span>People in</span>
+      <span class="blank c"><span class="line"></span><span class="hint">國家</span></span>
+      <span>mainly speak</span>
+      <span class="blank l"><span class="line"></span><span class="hint">語言</span></span>
+      <span>.</span>
+    </div>
+    <button class="iconbtn" id="rulesBtn" title="How to play">?</button>
+    <button class="iconbtn" id="setBtn" title="Settings">⚙️</button>
+  </div>
+  <div id="turn"></div>
+  <div id="track"></div>
+  <div id="planetsHint">Pick a planet! <span class="zh">選一個星球！</span></div>
+  <div id="planets"></div>
+</div>
+
+<!-- challenge -->
+<div class="ov" id="chal"><div class="card" id="chalCard"></div></div>
+<!-- settings -->
+<div class="ov" id="settings"><div class="card set" id="setCard"></div></div>
+<!-- rules -->
+<div class="ov" id="rules"><div class="card set" id="rulesCard"></div></div>
+<!-- win -->
+<div class="ov" id="win"><div class="card" id="winCard"></div></div>
+
+<script>
+/* ---------------- content ---------------- */
+const A = "assets/";
+const S = (c,l)=>`People in <span class="c">${c}</span> mainly speak <span class="l">${l}</span>.`;
+const CHALLENGES = [
+  // flags
+  {type:"flag", img:"flag_japan.png", ans:S("Japan","Japanese")},
+  {type:"flag", img:"flag_korea.png", ans:S("South Korea","Korean")},
+  {type:"flag", img:"flag_china.png", ans:S("China","Mandarin")},
+  {type:"flag", img:"flag_canada.png", ans:S("Canada","English and French"), two:true},
+  {type:"flag", img:"flag_switzerland.png", ans:S("Switzerland","German and French"), two:true},
+  {type:"flag", img:"flag_usa.png", ans:S("the USA","English")},
+  {type:"flag", img:"flag_taiwan.png", ans:S("Taiwan","Mandarin and Taiwanese"), two:true},
+  // listen
+  {type:"listen", audio:"ko_hello.mp3", ans:`<b>Korean!</b> (안녕하세요)<br>${S("South Korea","Korean")}`},
+  {type:"listen", audio:"ja_hello.mp3", ans:`<b>Japanese!</b> (こんにちは)<br>${S("Japan","Japanese")}`},
+  {type:"listen", audio:"zh_hello.mp3", ans:`<b>Mandarin!</b> (你好)<br>${S("China","Mandarin")}`},
+  {type:"listen", audio:"fr_hello.mp3", ans:`<b>French!</b> (Bonjour)`},
+  {type:"listen", audio:"ch_hello.mp3", ans:`<b>Swiss German!</b> (Grüezi)`},
+  // greetings
+  {type:"say", word:"Hello", lang:"Korean", audio:"ko_hello.mp3", ans:`<b>Annyeonghaseyo!</b> 안녕하세요`},
+  {type:"say", word:"Goodbye", lang:"Japanese", audio:"ja_bye.mp3", ans:`<b>Sayōnara!</b> さようなら`},
+  {type:"say", word:"Thank you", lang:"French", audio:"fr_thanks.mp3", ans:`<b>Merci!</b>`},
+  {type:"say", word:"Hello", lang:"Swiss German", audio:"ch_hello.mp3", ans:`<b>Grüezi!</b>`},
+  // famous places
+  {type:"photo", img:"fuji.jpg", ans:S("Japan","Japanese")},
+  {type:"photo", img:"myeongdong.jpg", ans:S("South Korea","Korean")},
+  {type:"photo", img:"matterhorn.jpg", ans:S("Switzerland","German and French"), two:true},
+  {type:"photo", img:"statue.jpg", ans:S("the USA","English")},
+];
+const TYPES = {
+  flag:  {tag:"🚩 Flag",  col:"#2563C9", prompt:`Say the sentence!<span class="zh">說出句子！</span>`},
+  listen:{tag:"🔊 Listen",col:"#D0216E", prompt:`Which language? Say it!<span class="zh">是哪一種語言？</span>`},
+  say:   {tag:"💬 Say it",col:"#1fa463", prompt:""},
+  photo: {tag:"📷 Famous place",col:"#e9a400", prompt:`Say the sentence!<span class="zh">說出句子！</span>`},
+};
+const POWERS = {
+  boost:  {ic:"🚀", nm:"Boost!",        ds:"Move 2 more steps!",                 zh:"再前進 2 步！"},
+  turbo:  {ic:"⚡", nm:"Turbo!",        ds:"Take another turn!",                 zh:"再玩一回合！"},
+  push:   {ic:"☄️", nm:"Push!",         ds:"Push a team back 1 step!",           zh:"讓一隊後退 1 步！", target:true, n:1},
+  bigpush:{ic:"💥", nm:"Big Push!",     ds:"Push a team back 2 steps!",          zh:"讓一隊後退 2 步！", target:true, n:2},
+  hole:   {ic:"🌀", nm:"Black Hole!",   ds:"Swap places with a team!",           zh:"和一隊交換位置！", target:true},
+  shield: {ic:"🛡️", nm:"Shield!",       ds:"Block the next attack on your team!",zh:"擋住下一次攻擊！"},
+  meteor: {ic:"🌠", nm:"Meteor Shower!",ds:"All other teams go back 1 step!",    zh:"其他隊伍都後退 1 步！"},
+  lucky:  {ic:"🪐", nm:"Lucky Planet!", ds:"Move 1 more step!",                  zh:"再前進 1 步！"},
+  oops:   {ic:"🛸", nm:"Oops!",         ds:"No extra move this time.",           zh:"這次沒有額外前進。"},
+};
+const DECK = ["boost","boost","boost","turbo","turbo","push","push","push","bigpush","bigpush",
+              "hole","hole","shield","shield","meteor","lucky","lucky","lucky","lucky","oops"];
+const COLORS = ["#E8453C","#2F80ED","#27AE60","#F2A20C","#9B51E0","#EC4899"];
+const PLANET_STYLES = [
+  "radial-gradient(circle at 35% 30%,#6fb6ff,#1f4fb0 60%,#0d2457)",
+  "radial-gradient(circle at 35% 30%,#ff9a7a,#c9402a 60%,#5c1408)",
+  "radial-gradient(circle at 35% 30%,#f5f5f5,#a7a7a7 60%,#4a4a4a)",
+  "radial-gradient(circle at 35% 30%,#ffe29a,#d89b2b 60%,#6b4205)",
+  "radial-gradient(circle at 35% 30%,#b8ffcf,#2fa36b 60%,#0b4a2c)",
+  "radial-gradient(circle at 35% 30%,#e3b8ff,#8a3fd1 60%,#3a0f66)"];
+
+/* ---------------- state ---------------- */
+let cfg = load("sr_cfg") || {teams:5, names:["Team 1","Team 2","Team 3","Team 4","Team 5","Team 6"], players:5, steps:10};
+let G;
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function newGame(){
+  const order = shuffle(CHALLENGES.map((_,i)=>i));
+  const deck = shuffle(DECK);
+  G = {
+    pos: Array(cfg.teams).fill(0),
+    shield: Array(cfg.teams).fill(false),
+    speaker: Array(cfg.teams).fill(0),
+    turn: 0,
+    planets: order.map((ci,k)=>({c:ci, p:deck[k], used:false, look:k%PLANET_STYLES.length})),
+    lastHit: null,      // team last pushed / swapped / hit
+    over:false
+  };
+  buildTrack(); buildPlanets(); renderTurn();
+}
+
+/* ---------------- drawing ---------------- */
+function rocketSVG(col){
+  return `<svg viewBox="0 0 150 100">
+  <g class="flame"><path d="M30 50 L-5 38 L8 50 L-5 62 Z" fill="#ffb020"/><path d="M30 50 L5 43 L14 50 L5 57 Z" fill="#fff36b"/></g>
+  <path d="M40 30 L18 14 L28 40 Z" fill="${col}" stroke="#222" stroke-width="3"/>
+  <path d="M40 70 L18 86 L28 60 Z" fill="${col}" stroke="#222" stroke-width="3"/>
+  <path d="M28 34 Q90 20 140 50 Q90 80 28 66 Z" fill="#f4f6ff" stroke="#222" stroke-width="3"/>
+  <path d="M112 36 Q132 42 140 50 Q132 58 112 64 Q118 50 112 36Z" fill="${col}" stroke="#222" stroke-width="3"/>
+  <circle cx="85" cy="50" r="12" fill="#7fd3ff" stroke="#222" stroke-width="3"/>
+  <circle cx="81" cy="46" r="4" fill="#fff"/>
+  <rect x="28" y="40" width="10" height="20" fill="${col}" stroke="#222" stroke-width="3"/></svg>`;
+}
+const EARTH = `<svg viewBox="0 0 100 100"><defs><radialGradient id="eg" cx="35%" cy="30%"><stop offset="0" stop-color="#7cc8ff"/><stop offset=".7" stop-color="#1d5fbf"/><stop offset="1" stop-color="#0b2a66"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#eg)"/><path d="M28 30 q10-8 18 0 q6 8-4 14 q-8 4-6 12 q2 8-8 8 q-10-6-6-18 q2-10 6-16z M60 22 q14 2 18 14 q-6 4-12 0 q-8-2-6-14z M58 60 q12-4 18 6 q-2 12-14 14 q-8-8-4-20z" fill="#3fbf6b"/></svg>`;
+const MARS = `<svg viewBox="0 0 100 100"><defs><radialGradient id="mg" cx="35%" cy="30%"><stop offset="0" stop-color="#ffa27a"/><stop offset=".7" stop-color="#d0472a"/><stop offset="1" stop-color="#6e1a0b"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#mg)"/><circle cx="34" cy="36" r="7" fill="#b23a20" opacity=".7"/><circle cx="62" cy="62" r="10" fill="#b23a20" opacity=".6"/><circle cx="66" cy="30" r="4" fill="#b23a20" opacity=".7"/><path d="M50 4 v-0" /></svg>`;
+
+function laneX(p){ return (p/cfg.steps)*100; }
+function buildTrack(){
+  const t = document.getElementById("track"); t.innerHTML="";
+  for(let i=0;i<cfg.teams;i++){
+    const lane = document.createElement("div"); lane.className="lane"; lane.id="lane"+i;
+    let dots=""; for(let s=0;s<=cfg.steps;s++) dots+=`<span class="dot${(s===cfg.steps||s===0)?' end':''}"></span>`;
+    lane.innerHTML = `<div class="tname" style="background:${COLORS[i]}">${esc(cfg.names[i])}</div>
+      <div class="road"><div class="dots">${dots}</div>
+        <div class="mini e">${EARTH}</div><div class="mini m">${MARS}</div>
+        <div class="shield" id="sh${i}" style="display:none"></div>
+        <div class="rocket" id="r${i}">${rocketSVG(COLORS[i])}</div></div>
+      <div class="pos" id="p${i}"></div>`;
+    t.appendChild(lane);
+  }
+  updateRockets();
+}
+function updateRockets(){
+  for(let i=0;i<cfg.teams;i++){
+    const x = laneX(G.pos[i])+"%";
+    document.getElementById("r"+i).style.left = x;
+    const sh=document.getElementById("sh"+i); sh.style.left=x; sh.style.display=G.shield[i]?"block":"none";
+    document.getElementById("p"+i).textContent = G.pos[i]>=cfg.steps ? "🏁" : (cfg.steps-G.pos[i])+" to go";
+  }
+}
+function buildPlanets(){
+  const box=document.getElementById("planets"); box.innerHTML="";
+  G.planets.forEach((p,k)=>{
+    const b=document.createElement("button"); b.className="pl"+(p.used?" used":""); b.textContent=k+1;
+    b.style.background=PLANET_STYLES[p.look]; b.style.width="100%";
+    b.onclick=()=>{ if(!p.used && !G.over) openChallenge(k); };
+    box.appendChild(b);
+  });
+}
+function renderTurn(){
+  const i=G.turn;
+  document.querySelectorAll(".lane").forEach((l,k)=>l.classList.toggle("active",k===i));
+  document.getElementById("turn").innerHTML =
+    `<span class="who" style="background:${COLORS[i]}">${esc(cfg.names[i])}'s turn</span>
+     <span class="speaker">🎤 Speaker: Student #${G.speaker[i]+1}</span>`;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------------- sound ---------------- */
+let AC; function beep(f1,f2,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={up:()=>beep(300,900,.5),down:()=>beep(700,150,.5),ok:()=>{beep(520,780,.15);setTimeout(()=>beep(780,1040,.2),140)},no:()=>beep(260,120,.4)};
+let player = new Audio();
+function playAudio(f){ player.pause(); player = new Audio(A+f); player.play().catch(()=>{}); }
+
+/* ---------------- movement ---------------- */
+function move(i,d){
+  const before=G.pos[i];
+  G.pos[i]=Math.max(0,Math.min(cfg.steps,G.pos[i]+d));
+  const r=document.getElementById("r"+i);
+  if(G.pos[i]!==before){
+    if(d>0){ r.classList.add("moving"); sfx.up(); setTimeout(()=>r.classList.remove("moving"),950); }
+    else { r.classList.remove("back"); void r.offsetWidth; r.classList.add("back"); sfx.down(); }
+  }
+  updateRockets();
+  return G.pos[i]-before;
+}
+function checkWin(i){
+  if(G.pos[i]>=cfg.steps){ G.over=true; setTimeout(()=>showWin(i),1000); return true; }
+  return false;
+}
+
+/* ---------------- challenge flow ---------------- */
+const ov = id=>document.getElementById(id);
+let cur=null;
+function openChallenge(k){
+  const p=G.planets[k]; const c=CHALLENGES[p.c]; const ty=TYPES[c.type];
+  cur={k,p,c,team:G.turn};
+  let media="";
+  if(c.type==="flag") media=`<img class="flag" src="${A+c.img}">`;
+  if(c.type==="photo") media=`<img class="photo" src="${A+c.img}">`;
+  if(c.type==="listen") media=`<button class="play" id="playBtn">🔊</button>`;
+  let prompt = ty.prompt;
+  if(c.type==="say") prompt = `Say <b style="color:var(--gold)">${c.word}</b> in <span style="color:#ff8fc1">${c.lang}</span>!`;
+  ov("chalCard").innerHTML = `
+    <div><span class="tag" style="background:${ty.col}">Planet ${k+1} · ${ty.tag}</span></div>
+    <div class="prompt">${prompt}</div>
+    ${c.two?'<div class="small">⭐ This country has 2 main languages!</div>':''}
+    <div class="media">${media}</div>
+    <div class="answer" id="ans">${c.ans}</div>
+    <div class="btns" id="cb">
+      <button class="btn b-show" id="showBtn">Show answer</button>
+      <button class="btn b-ok" id="okBtn">✓ Correct</button>
+      <button class="btn b-no" id="noBtn">✗ Wrong</button>
+    </div>`;
+  ov("chal").classList.add("show");
+  if(c.type==="listen"){ const pb=document.getElementById("playBtn"); pb.onclick=()=>playAudio(c.audio); setTimeout(()=>playAudio(c.audio),400); }
+  document.getElementById("showBtn").onclick=()=>{ document.getElementById("ans").classList.add("show"); if(c.type==="say") playAudio(c.audio); };
+  document.getElementById("okBtn").onclick=()=>answered(true);
+  document.getElementById("noBtn").onclick=()=>answered(false);
+}
+function useUp(){ cur.p.used=true; buildPlanets(); }
+function nextSpeaker(i){ G.speaker[i]=(G.speaker[i]+1)%cfg.players; }
+
+function answered(ok){
+  const t=cur.team; useUp(); nextSpeaker(t);
+  if(ok){
+    sfx.ok(); move(t,1);
+    if(checkWin(t)){ ov("chal").classList.remove("show"); return; }
+    showPower();
+  } else {
+    sfx.no();
+    document.getElementById("ans").classList.add("show");
+    // steal
+    const others=[...Array(cfg.teams).keys()].filter(x=>x!==t);
+    ov("cb").innerHTML = `<div style="width:100%;font-size:3.2vh">Steal! Which team can answer? <span class="zh">搶答！</span></div>`+
+      others.map(x=>`<button class="btn teamBtn" style="background:${COLORS[x]}" data-t="${x}">${esc(cfg.names[x])}</button>`).join("")+
+      `<button class="btn b-grey" id="noSteal">No steal</button>`;
+    ov("cb").querySelectorAll(".teamBtn").forEach(b=>b.onclick=()=>steal(+b.dataset.t));
+    document.getElementById("noSteal").onclick=endTurn;
+  }
+}
+function steal(x){
+  ov("cb").innerHTML = `<div style="width:100%;font-size:3.2vh"><b style="color:${COLORS[x]}">${esc(cfg.names[x])}</b> answers. Correct?</div>
+    <button class="btn b-ok" id="sOk">✓ Correct (+1 step)</button><button class="btn b-no" id="sNo">✗ Wrong</button>`;
+  document.getElementById("sOk").onclick=()=>{ sfx.ok(); move(x,1); if(checkWin(x)){ov("chal").classList.remove("show");return;} endTurn(); };
+  document.getElementById("sNo").onclick=()=>{ sfx.no(); endTurn(); };
+}
+
+function showPower(){
+  const pw=POWERS[cur.p.p];
+  ov("chalCard").innerHTML = `
+    <div class="prompt">Power card! <span class="zh" style="display:inline;font-size:3vh">能量卡！</span></div>
+    <div class="flip"><div class="pcard" id="pc">
+      <div class="face front">❓</div>
+      <div class="face backf"><div class="ic">${pw.ic}</div><div class="nm">${pw.nm}</div><div class="ds">${pw.ds}</div><div class="zh">${pw.zh}</div></div>
+    </div></div>
+    <div id="msg"></div>
+    <div class="btns" id="cb"><button class="btn b-gold" id="flipBtn">Open the card!</button></div>`;
+  document.getElementById("flipBtn").onclick=()=>{
+    document.getElementById("pc").classList.add("open"); sfx.ok();
+    setTimeout(applyPower,850);
+  };
+}
+function teamName(i){return `<b style="color:${COLORS[i]}">${esc(cfg.names[i])}</b>`}
+function blocked(i){ if(G.shield[i]){ G.shield[i]=false; updateRockets(); return true;} return false; }
+function applyPower(){
+  const t=cur.team, key=cur.p.p, pw=POWERS[key], msg=ov("msg"), cb=ov("cb");
+  const done=(m,again)=>{ msg.innerHTML=m; cb.innerHTML=`<button class="btn b-gold" id="goBtn">${again?"Go again! ⚡":"Next team ▶"}</button>`;
+    document.getElementById("goBtn").onclick=()=>again?sameTeamAgain():endTurn(); };
+  if(key==="boost"||key==="lucky"){ const d=move(t,key==="boost"?2:1); if(checkWin(t)){ov("chal").classList.remove("show");return;} return done(`${teamName(t)} moves ${d} more step${d===1?"":"s"}!`); }
+  if(key==="oops") return done("Better luck next time!");
+  if(key==="turbo") return done(`${teamName(t)} goes again!`,true);
+  if(key==="shield"){ G.shield[t]=true; updateRockets(); return done(`${teamName(t)} has a shield! 🛡️`); }
+  if(key==="meteor"){
+    let parts=[];
+    for(let i=0;i<cfg.teams;i++){ if(i===t) continue; if(blocked(i)) parts.push(`${teamName(i)}: blocked by the shield!`); else move(i,-1); }
+    return done("Meteor shower! ☄️☄️☄️"+(parts.length?"<br><span style='font-size:2.6vh'>"+parts.join("<br>")+"</span>":""));
+  }
+  // targeted
+  const others=[...Array(cfg.teams).keys()].filter(x=>x!==t);
+  if(others.every(x=>x===G.lastHit)) G.lastHit=null;
+  msg.innerHTML = `Choose a team: <span class="zh">選一隊：</span>`+
+    (G.lastHit!==null && G.lastHit!==t ? `<div class="small">${esc(cfg.names[G.lastHit])} was just hit, so you can't choose them.</div>`:"");
+  cb.innerHTML = others.map(x=>`<button class="btn teamBtn" style="background:${COLORS[x]}" data-t="${x}" ${x===G.lastHit?"disabled":""}>${esc(cfg.names[x])}${G.shield[x]?" 🛡️":""}</button>`).join("");
+  cb.querySelectorAll(".teamBtn").forEach(b=>b.onclick=()=>{
+    const x=+b.dataset.t; G.lastHit=x;
+    if(blocked(x)) return done(`${teamName(x)}'s shield blocks it! 🛡️`);
+    if(key==="hole"){ const a=G.pos[t]; G.pos[t]=G.pos[x]; G.pos[x]=a;
+      const rt=document.getElementById("r"+t), rx=document.getElementById("r"+x);
+      [rt,rx].forEach(r=>{r.classList.add("moving");setTimeout(()=>r.classList.remove("moving"),950)}); sfx.up(); updateRockets();
+      if(checkWin(t)){ov("chal").classList.remove("show");return;}
+      return done(`${teamName(t)} and ${teamName(x)} swap places! 🌀`); }
+    const d=move(x,-pw.n);
+    done(d===0?`${teamName(x)} is already on Earth!`:`${teamName(x)} goes back ${-d} step${d===-1?"":"s"}!`);
+  });
+}
+function sameTeamAgain(){ ov("chal").classList.remove("show"); renderTurn(); }
+function endTurn(){
+  ov("chal").classList.remove("show");
+  if(G.planets.every(p=>p.used)){ // no planets left: closest team wins
+    const best=Math.max(...G.pos); const w=G.pos.indexOf(best); G.over=true; return showWin(w,true);
+  }
+  G.turn=(cur.team+1)%cfg.teams; renderTurn();
+}
+
+/* ---------------- win ---------------- */
+function showWin(i,closest){
+  ov("winCard").innerHTML = `<div style="width:24vh">${rocketSVG(COLORS[i])}</div>
+    <div class="big">${esc(cfg.names[i])} wins!</div>
+    <div class="prompt" style="font-size:3.6vh">${closest?"Closest to Mars! 🪐":"Landed on Mars! 🔴"}</div>
+    <div class="btns"><button class="btn b-gold" id="again">Play again</button><button class="btn b-grey" id="closeWin">Close</button></div>`;
+  ov("win").classList.add("show"); sfx.ok();
+  for(let k=0;k<120;k++){ const c=document.createElement("div"); c.className="confetti";
+    c.style.left=Math.random()*100+"vw"; c.style.background=COLORS[k%6]; c.style.animationDuration=(2+Math.random()*3)+"s"; c.style.animationDelay=(Math.random()*1.5)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),7000); }
+  document.getElementById("again").onclick=()=>{ ov("win").classList.remove("show"); newGame(); };
+  document.getElementById("closeWin").onclick=()=>ov("win").classList.remove("show");
+}
+
+/* ---------------- settings ---------------- */
+function openSettings(){
+  const segs=(name,vals,curv)=>`<span class="seg" data-k="${name}">`+vals.map(v=>`<button class="${v===curv?'on':''}" data-v="${v}">${v}</button>`).join("")+`</span>`;
+  ov("setCard").innerHTML = `
+    <div class="prompt" style="text-align:center">⚙️ Settings</div>
+    <div class="row"><label>Number of teams</label>${segs("teams",[2,3,4,5,6],cfg.teams)}</div>
+    <div class="row"><label>Students per team</label>${segs("players",[3,4,5,6,7,8],cfg.players)}</div>
+    <div class="row"><label>Steps to Mars</label>${segs("steps",[6,8,10,12],cfg.steps)}</div>
+    <div class="row" style="align-items:flex-start"><label>Team names</label><div class="names" id="names"></div></div>
+    <div class="small">Changing settings starts a new game.</div>
+    <div class="btns"><button class="btn b-ok" id="saveSet">Save &amp; new game</button><button class="btn b-grey" id="cancelSet">Cancel</button></div>`;
+  const tmp={...cfg, names:cfg.names.slice()};
+  const drawNames=()=>{ document.getElementById("names").innerHTML = [...Array(tmp.teams).keys()].map(i=>
+      `<input style="border-left:1.2vh solid ${COLORS[i]}" value="${esc(tmp.names[i])}" data-i="${i}" maxlength="16">`).join("");
+    document.querySelectorAll("#names input").forEach(inp=>inp.oninput=()=>tmp.names[+inp.dataset.i]=inp.value||("Team "+(+inp.dataset.i+1))); };
+  drawNames();
+  ov("setCard").querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    s.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+    tmp[s.dataset.k]=+b.dataset.v; if(s.dataset.k==="teams") drawNames(); }));
+  document.getElementById("saveSet").onclick=()=>{ cfg=tmp; save("sr_cfg",cfg); ov("settings").classList.remove("show"); newGame(); };
+  document.getElementById("cancelSet").onclick=()=>ov("settings").classList.remove("show");
+  ov("settings").classList.add("show");
+}
+function openRules(){
+  ov("rulesCard").innerHTML = `
+    <div class="prompt" style="text-align:center">How to Play <span class="zh" style="display:inline;font-size:3vh">遊戲規則</span></div>
+    <div class="rules">
+      1. <b>Pick a planet.</b> <span class="zh">選一個星球。</span><br>
+      2. <b>Say the answer.</b> <span class="zh">說出答案。</span><br>
+      3. <b>Correct? Move 1 step and open a power card!</b> <span class="zh">答對了？前進 1 步，打開能量卡！</span><br>
+      4. <b>First to Mars wins!</b> <span class="zh">最先到火星的隊伍獲勝！</span>
+    </div>
+    <div class="powerList">${Object.values(POWERS).map(p=>`<div>${p.ic} <b>${p.nm}</b> ${p.ds}</div>`).join("")}</div>
+    <div class="btns"><button class="btn b-gold" id="closeRules">OK!</button></div>`;
+  document.getElementById("closeRules").onclick=()=>ov("rules").classList.remove("show");
+  ov("rules").classList.add("show");
+}
+document.getElementById("setBtn").onclick=openSettings;
+document.getElementById("rulesBtn").onclick=openRules;
+
+/* stars */
+(function(){const s=document.getElementById("sky");for(let i=0;i<140;i++){const d=document.createElement("div");d.className="star";const z=Math.random()*2.4+.6;d.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s`;s.appendChild(d)}})();
+
+newGame();
+openRules();
+</script>
+</body>
+</html>
