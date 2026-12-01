@@ -65,8 +65,8 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
 .tr.on{background:rgba(255,255,255,.12)}
 .tr .chip{width:2.4vh;height:2.4vh;border-radius:50%}
 .tr .st{font-family:var(--head);font-weight:600;color:var(--soft);font-size:2.2vh;white-space:nowrap}
-#planets{display:grid;grid-template-columns:repeat(6,1fr);gap:1vh .6vw}
-.pl{aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;font-family:var(--head);font-weight:700;font-size:2.7vh;color:#fff;
+#planets{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vh 1.2vw;padding:0 1vw}
+.pl{aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;font-family:var(--head);font-weight:700;font-size:3.4vh;color:#fff;
   background:radial-gradient(circle at 34% 30%,#9fb4ff 0%,#5b63d6 45%,#2c2b7a 100%);
   box-shadow:inset -.6vh -.7vh 1.2vh rgba(0,0,0,.4),0 0 1.4vh rgba(140,150,255,.35);transition:transform .15s}
 .pl:hover{transform:scale(1.1)}
@@ -77,18 +77,23 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
 /* ---------- overlays ---------- */
 .ov{position:fixed;inset:0;z-index:10;background:rgba(4,6,24,.74);display:none;align-items:center;justify-content:center}
 .ov.show{display:flex}
-.card{background:var(--panel);border:2px solid rgba(255,255,255,.22);border-radius:3.2vh;padding:3.2vh 3vw;width:min(80vw,1400px);max-height:94vh;display:flex;flex-direction:column;align-items:center;gap:2.2vh;text-align:center;box-shadow:0 2vh 6vh rgba(0,0,0,.6)}
+.card{background:var(--panel);border:2px solid rgba(255,255,255,.22);border-radius:3.2vh;padding:2.6vh 3vw;width:min(88vw,1600px);max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:1.8vh;text-align:center;box-shadow:0 2vh 6vh rgba(0,0,0,.6)}
 .tag{font-family:var(--head);font-weight:600;font-size:2.6vh;padding:.6vh 1.8vw;border-radius:99px}
 .prompt{font-family:var(--head);font-weight:600;font-size:5vh;line-height:1.2}
 .prompt .zh{display:block;font-size:2.7vh;margin-top:.8vh}
 .prompt .sub{display:block;font-size:3.2vh;font-weight:500;color:#dfe3ff;margin-top:.6vh}
-.media img.flag{height:28vh;border:.5vh solid #fff;border-radius:.8vh;box-shadow:0 1vh 3vh rgba(0,0,0,.5)}
+.media img.flag{height:24vh;border:.5vh solid #fff;border-radius:.8vh;box-shadow:0 1vh 3vh rgba(0,0,0,.5)}
 .media .greet{display:flex;align-items:center;gap:2.4vw}
-.media .greet img{height:20vh;border:.5vh solid #fff;border-radius:.8vh}
+.media .greet img{height:18vh;border:.5vh solid #fff;border-radius:.8vh}
 .media .greet .w{font-family:var(--head);font-weight:700;font-size:6.5vh;color:var(--gold)}
-.play{width:20vh;height:20vh;border-radius:50%;border:none;background:#d0216e;color:#fff;font-size:9vh;cursor:pointer;box-shadow:0 0 0 1.2vh rgba(208,33,110,.3)}
+.play{width:18vh;height:18vh;border-radius:50%;border:none;background:#d0216e;color:#fff;font-size:9vh;cursor:pointer;box-shadow:0 0 0 1.2vh rgba(208,33,110,.3)}
 .play:active{transform:scale(.95)}
-.two{font-weight:800;font-size:2.4vh;color:#ffe7a3}
+.guide{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:.6vw;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.28);border-radius:2vh;padding:1.2vh 2vw 1.4vh;font-family:var(--head);font-weight:500;font-size:3.6vh;line-height:1;width:100%}
+.guide .gl{font-family:var(--zh);font-size:1.9vh;color:var(--soft);margin-right:.6vw;align-self:center}
+.guide .b{display:inline-flex;flex-direction:column;align-items:center;min-width:8vw}
+.guide .b i{display:block;width:100%;height:3.4vh;border-bottom:.5vh solid}
+.guide .b span{font-family:var(--zh);font-size:1.7vh;color:var(--soft);margin-top:.5vh}
+.guide .b.c i{border-color:var(--blue)} .guide .b.l i{border-color:var(--pink)} .guide .b.g i{border-color:var(--gold)}
 .answer{display:none;font-family:var(--head);font-weight:500;font-size:3.9vh;line-height:1.45;background:rgba(255,255,255,.07);border-radius:2vh;padding:1.4vh 2.2vw}
 .answer.show{display:block}
 .answer .first{color:var(--gold);font-weight:700}
@@ -170,7 +175,7 @@ const C={
 };
 const CHALLENGES=[
   // flag -> sentence
-  ...["japan","korea","china","canada","swiss","usa","taiwan"].map(k=>({type:"flag",k})),
+  ...["japan","korea","canada","swiss","usa","taiwan"].map(k=>({type:"flag",k})),
   // listen -> language + sentence
   {type:"listen",k:"korea", audio:"ko_hello.mp3", first:"Korean!"},
   {type:"listen",k:"japan", audio:"ja_hello.mp3", first:"Japanese!"},
@@ -181,7 +186,6 @@ const CHALLENGES=[
   {type:"greet",k:"japan", word:"Hello",     audio:"ja_hello.mp3", first:"Konnichiwa!"},
   {type:"greet",k:"japan", word:"Goodbye",   audio:"ja_bye.mp3",   first:"Sayōnara!"},
   {type:"greet",k:"korea", word:"Hello",     audio:"ko_hello.mp3", first:"Annyeonghaseyo!"},
-  {type:"greet",k:"china", word:"Hello",     audio:"zh_hello.mp3", first:"Nǐ hǎo!"},
   {type:"greet",k:"canada",word:"Thank you", inLang:"French", audio:"fr_thanks.mp3", first:"Merci!"},
   {type:"greet",k:"swiss", word:"Hello",     inLang:"Swiss German", audio:"ch_hello.mp3", first:"Grüezi!"},
 ];
@@ -201,8 +205,8 @@ const POWERS={
   lucky:  {ic:"⭐",nm:"Lucky Star!",   ds:"Move 1 more step!",                   zh:"再前進 1 步！"},
   oops:   {ic:"🛸",nm:"Oops!",         ds:"No extra move this time.",            zh:"這次沒有額外前進。"},
 };
-const DECK=["boost","boost","boost","turbo","turbo","push","push","push","bigpush","bigpush",
-            "hole","shield","shield","meteor","lucky","lucky","lucky","oops"];   // 18 = one per planet
+const DECK=["boost","boost","turbo","turbo","push","push","push","bigpush","bigpush",
+            "hole","shield","shield","meteor","lucky","lucky","oops"];   // 16 = one per planet
 const COLORS=["#FF5A4E","#3D8BFF","#2DBE6C","#FFB020","#A65BFF","#FF5FA2"];
 
 /* =============== MAP =============== */
@@ -323,6 +327,12 @@ function won(i){ if(G.pos[i]>=cfg.steps){ G.over=true; closeChal(); setTimeout((
 
 /* =============== CHALLENGE =============== */
 const $=id=>document.getElementById(id);
+const B=(cls,hint)=>`<span class="b ${cls}"><i></i><span>${hint}</span></span>`;
+function guideHTML(c,co){
+  const first = c.type==="listen" ? B("l","語言")+"<span>!</span>" : c.type==="greet" ? B("g","問候語")+"<span>!</span>" : "";
+  const langs = co.two ? B("l","語言")+"<span>and</span>"+B("l","語言") : B("l","語言");
+  return `<div class="guide"><span class="gl">句型</span>${first}<span>People in</span>${B("c","國家")}<span>mainly speak</span>${langs}<span>.</span></div>`;
+}
 let cur=null;
 function closeChal(){$("chal").classList.remove("show")}
 function openChallenge(k){
@@ -336,9 +346,9 @@ function openChallenge(k){
   const ans=(c.first?`<span class="first">${c.first}</span><br>`:"")+co.s;
   $("chalCard").innerHTML=`
     <span class="tag" style="background:${ty.col}">Planet ${k+1} · ${ty.tag}</span>
+    ${guideHTML(c,co)}
     <div class="prompt">${prompt}</div>
     <div class="media">${media}</div>
-    ${co.two?'<div class="two">⭐ 2 main languages!</div>':""}
     <div class="answer" id="ans">${ans}</div>
     <div class="btns" id="cb"><button class="btn b-show" id="showBtn">Show answer</button><button class="btn b-ok" id="okBtn">✓ Correct</button><button class="btn b-no" id="noBtn">✗ Wrong</button></div>`;
   $("chal").classList.add("show");
