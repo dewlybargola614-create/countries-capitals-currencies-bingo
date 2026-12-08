@@ -38,7 +38,7 @@ body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-sele
 .head img{height:58px;border:3px solid var(--blue);border-radius:6px}
 .head .cn{font-family:var(--head);font-weight:700;font-size:46px;color:var(--blue);line-height:1;display:inline}
 .head .zhn{font-family:var(--zh);font-size:26px;color:var(--soft);display:inline;margin-left:12px}
-.head .x{margin-left:auto;font-family:var(--head);font-size:22px;border:none;background:#eef1f8;border-radius:99px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.head .x{margin-left:auto;font-family:var(--head);font-weight:600;font-size:28px;border:none;background:#D9363E;border-radius:99px;padding:10px 26px;cursor:pointer;color:#fff;box-shadow:0 3px 8px rgba(217,54,62,.3)}
 .lbl{font-family:var(--head);font-weight:600;font-size:24px;color:var(--soft)}
 .lbl span{font-family:var(--zh);font-size:20px;margin-left:6px}
 .langs{display:flex;gap:10px}
@@ -122,7 +122,7 @@ function infoView(p,i,k){
   const G=["Hello 你好","Thank you 謝謝","Goodbye 再見"].map((h,j)=>{ const [w,a]=c.g[j]; const [e,z]=[h.replace(/ [^ ]+$/,""),h.split(" ").pop()];
     return `<div class="g">${e}<span>${z}</span></div><div class="w ${a?'':'na'}" data-a="${a}">${w}${a?' <span class="sp">🔊</span>':''}</div>`; }).join("");
   p.innerHTML=`<div class="num">${i+1}</div><div class="info">
-    <div class="head"><img src="${A+c.flag}"><div><div class="cn">${c.n}</div><div class="zhn">${c.zh}</div></div><button class="x">✕</button></div>
+    <div class="head"><img src="${A+c.flag}"><div><div class="cn">${c.n}</div><div class="zhn">${c.zh}</div></div><button class="x">✕ Clear</button></div>
     <div class="langs"><div class="lbl" style="align-self:center;line-height:1.1">Language(s)<br><span style="margin:0">主要語言</span></div>${L}</div>
     <div class="lbl">Say Hello!<span>學說當地語言</span></div><div class="greets">${G}</div>
     <div class="fact"></div></div>`;
