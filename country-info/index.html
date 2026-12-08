@@ -52,7 +52,7 @@ body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-sele
 .greets .w{font-family:var(--head);font-weight:600;font-size:34px;color:var(--pink);display:flex;align-items:center;gap:8px;cursor:pointer}
 .greets .w .sp{font-size:18px;opacity:.6}
 .greets .w.na{cursor:default}
-.fact{background:#FFF8E1;border-radius:12px;padding:6px 14px;font-family:var(--zh);font-size:25px;line-height:1.35;font-weight:500;margin-top:auto}
+.fact{cursor:pointer;background:#FFF8E1;border-radius:12px;padding:6px 14px;font-family:var(--zh);font-size:25px;line-height:1.35;font-weight:500;margin-top:auto}
 .fact b{font-family:var(--head);color:#B8860B;font-size:21px;display:block}
 .fact small{display:block;font-family:var(--body);font-size:19px;color:var(--soft);font-weight:700;margin-top:2px}
 </style>
@@ -68,27 +68,27 @@ const D={
  japan:{n:"Japan",zh:"日本",flag:"flag_japan.png",alt:["japan","日本"],
    langs:[["Japanese","日語"]],
    g:[["Konnichiwa","ja_hi"],["Arigatō","n1"],["Sayōnara","ja_bye"]],
-   fact:"日文有三種文字：平假名、片假名和漢字，常常在同一個句子裡一起用！",en:"Japanese uses three writing systems, often in the same sentence."},
+   facts:[["日文有三種文字：平假名、片假名和漢字，常常在同一個句子裡一起用！", "Japanese uses three writing systems, often in the same sentence."], ["「Karaoke」和「emoji」這兩個英文字都是從日文來的！", "The English words \"karaoke\" and \"emoji\" both come from Japanese."], ["「Arigatō」原本的意思是「很難得、很少有」。", "\"Arigatō\" originally meant \"rare, hard to find.\""], ["台語的「o-tó-bái」（機車）是從日文來的！", "The Taiwanese word \"o-tó-bái\" (scooter) comes from Japanese."], ["日本人說麵包是「pan」，這個字是從葡萄牙語來的！", "Japanese people call bread \"pan\", a word from Portuguese."]]},
  korea:{n:"South Korea",zh:"韓國",flag:"flag_korea.png",alt:["south korea","korea","韓國","南韓"],
    langs:[["Korean","韓語"]],
    g:[["Annyeonghaseyo","ko_hi"],["Gamsahamnida","n2"],["Annyeonghi gaseyo","n3"]],
-   fact:"韓文字母是世宗大王在 1443 年創造的。韓國每年 10 月 9 日是「韓文日」！",en:"The Korean alphabet was created by King Sejong in 1443. October 9 is Hangul Day."},
+   facts:[["韓文字母是世宗大王在 1443 年創造的。韓國每年 10 月 9 日是「韓文日」！", "The Korean alphabet was created by King Sejong in 1443. October 9 is Hangul Day."], ["韓文只有 24 個基本字母，很快就能學會！", "Korean has only 24 basic letters, so it's quick to learn."], ["很多韓文字是從漢字來的，例如「學生」的韓文是「haksaeng」。", "Many Korean words come from Chinese characters. \"Student\" is \"haksaeng\" in Korean."], ["和朋友說「Annyeong」，可以是「你好」，也可以是「再見」！", "With friends, \"Annyeong\" can mean both \"hi\" and \"bye.\""]]},
  china:{n:"China",zh:"中國",flag:"flag_china.png",alt:["china","中國","中國大陸"],
    langs:[["Mandarin","華語"]],
    g:[["Nǐ hǎo","zh_hi"],["Xièxie",""],["Zàijiàn",""]],
-   fact:"中國大陸寫的是簡體字，台灣寫的是繁體字。例如「謝謝」在中國大陸寫成「谢谢」。",en:"China uses simplified characters; Taiwan uses traditional characters."},
+   facts:[["中國大陸寫的是簡體字，台灣寫的是繁體字。例如「謝謝」在中國大陸寫成「谢谢」。", "China uses simplified characters; Taiwan uses traditional characters."], ["台灣和中國大陸有些用詞不一樣，例如台灣說「捷運」，中國大陸說「地鐵」。", "Some words are different. Taiwan says 捷運 for the MRT; China says 地鐵."], ["中國除了普通話，還有很多方言，例如廣東話和上海話。", "Besides Mandarin, China has many other dialects, like Cantonese and Shanghainese."]]},
  canada:{n:"Canada",zh:"加拿大",flag:"flag_canada.png",alt:["canada","加拿大"],
    langs:[["English","英語"],["French","法語"]],
    g:[["Hello / Bonjour","ca_hi"],["Thank you / Merci","ca_ty"],["Goodbye / Au revoir","ca_bye"]],
-   fact:"加拿大有兩種官方語言：英語和法語。大部分人說英語，但魁北克省的人大多說法語。",en:"Canada has two official languages. Most people speak English; most people in Quebec speak French."},
+   facts:[["加拿大有兩種官方語言：英語和法語。大部分人說英語，但魁北克省的人大多說法語。", "Canada has two official languages. Most people speak English; most people in Quebec speak French."], ["在加拿大，商品包裝上要同時寫英文和法文！", "In Canada, product packages must be in both English and French."], ["在魁北克，「Stop」的路標寫的是「ARRÊT」！", "In Quebec, stop signs say \"ARRÊT.\""]]},
  swiss:{n:"Switzerland",zh:"瑞士",flag:"flag_switzerland.png",alt:["switzerland","瑞士"],
    langs:[["German","德語"],["French","法語"]],
    g:[["Grüezi","ch_hi"],["Merci","merci"],["Tschüss","n5"]],
-   fact:"瑞士有四種官方語言：德語、法語、義大利語和羅曼什語！",en:"Switzerland has four official languages: German, French, Italian and Romansh."},
+   facts:[["瑞士有四種官方語言：德語、法語、義大利語和羅曼什語！", "Switzerland has four official languages: German, French, Italian and Romansh."], ["瑞士的鈔票上印了四種語言！", "Swiss banknotes are printed in four languages."], ["瑞士人說的是「瑞士德語」，跟德國的德語聽起來不太一樣，所以他們說「Grüezi」。", "Swiss people speak Swiss German, which sounds different from German in Germany. That's why they say \"Grüezi.\""]]},
  usa:{n:"USA",zh:"美國",flag:"flag_usa.png",alt:["usa","us","america","united states","美國"],
    langs:[["English","英語"]],
    g:[["Hello","en_hi"],["Thank you","n6"],["Goodbye","n7"]],
-   fact:"美國有超過 4,000 萬人在家說西班牙語！",en:"More than 40 million people in the USA speak Spanish at home."},
+   facts:[["美國有超過 4,000 萬人在家說西班牙語！", "More than 40 million people in the USA speak Spanish at home."], ["很多美國地名來自原住民的語言，例如「Chicago」和「Mississippi」。", "Many US place names come from Native American languages, like Chicago and Mississippi."], ["美國人打招呼常常不說「Hello」，而是說「Hi」或「Hey」！", "Americans often say \"Hi\" or \"Hey\" instead of \"Hello.\""]]},
 };
 const KEYS=Object.keys(D);
 const grid=document.getElementById("grid");
@@ -96,7 +96,16 @@ let player=new Audio();
 function play(f){ if(!f) return; player.pause(); player=new Audio(A+f+".mp3"); player.play().catch(()=>{}); }
 function find(q){ q=q.trim().toLowerCase(); if(!q) return null;
   return KEYS.find(k=>D[k].alt.some(a=>a===q)) || KEYS.find(k=>D[k].alt.some(a=>a.startsWith(q)||a.includes(q))); }
+const nextIdx={};
+function pickFact(p,k,cur){ const n=D[k].facts.length;
+  const used=[...grid.children].filter(q=>q!==p&&q.dataset.k===k).map(q=>+q.dataset.f);
+  let start = cur===undefined ? (nextIdx[k]||0) : cur+1;
+  for(let t=0;t<n;t++){ const i=(start+t)%n; if(!used.includes(i)){ if(cur===undefined) nextIdx[k]=i+1; return i; } }
+  return start%n; }
+function showFact(p){ const [z,e]=D[p.dataset.k].facts[+p.dataset.f];
+  p.querySelector(".fact").innerHTML=`<b>💡 Did You Know? 你知道嗎？</b>${z}<small>${e}</small>`; }
 function searchView(p,i){
+  delete p.dataset.k; delete p.dataset.f;
   p.style.borderColor="transparent";
   p.innerHTML=`<div class="num">${i+1}</div><div class="search">
     <div class="q">Type your country<span>輸入你的國家</span></div>
@@ -116,7 +125,9 @@ function infoView(p,i,k){
     <div class="head"><img src="${A+c.flag}"><div><div class="cn">${c.n}</div><div class="zhn">${c.zh}</div></div><button class="x">✕</button></div>
     <div class="langs"><div class="lbl" style="align-self:center;line-height:1.1">Language(s)<br><span style="margin:0">主要語言</span></div>${L}</div>
     <div class="lbl">Say Hello!<span>學說當地語言</span></div><div class="greets">${G}</div>
-    <div class="fact"><b>💡 Did You Know? 你知道嗎？</b>${c.fact}<small>${c.en}</small></div></div>`;
+    <div class="fact"></div></div>`;
+  p.dataset.k=k; p.dataset.f=pickFact(p,k); showFact(p);
+  p.querySelector(".fact").onclick=()=>{ p.dataset.f=pickFact(p,k,+p.dataset.f); showFact(p); };
   p.querySelector(".x").onclick=()=>searchView(p,i);
   p.querySelectorAll(".w[data-a]").forEach(w=>w.onclick=()=>play(w.dataset.a));
 }
