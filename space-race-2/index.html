@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Race: Languages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --head:"Fredoka","Comic Sans MS",sans-serif;
+  --body:"Nunito","Comic Sans MS",sans-serif;
+  --zh:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+  --gold:#FFC93C; --blue:#4FA3FF; --pink:#FF5FA2;
+  --panel:#141a45; --line:rgba(255,255,255,.14); --soft:#b8c0e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 25% 85%,#22307a 0%,transparent 45%),radial-gradient(ellipse at 85% 15%,#4a1f5e 0%,transparent 40%),#070a24}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw 3.5s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.9}}
+.zh{font-family:var(--zh);color:var(--soft);font-weight:500}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;z-index:1}
+#app{position:relative;z-index:1;height:1080px;display:grid;grid-template-rows:auto 1fr;gap:15.1px;padding:17.3px 30.7px}
+
+/* ---------- top bar ---------- */
+#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:30.7px}
+#title{font-family:var(--head);font-weight:700;font-size:45.4px;letter-spacing:.04em;color:var(--gold);line-height:1}
+#title small{display:block;font-family:var(--zh);font-size:25.9px;color:var(--soft);letter-spacing:.2em;margin-top:5.4px;font-weight:500}
+#pattern{justify-self:center;display:flex;align-items:flex-end;gap:17.3px;background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:99px;padding:10.8px 46.1px 13.0px;font-family:var(--head);font-weight:500;font-size:38.9px;line-height:1}
+.blank{display:inline-flex;flex-direction:column;align-items:center;width:192.0px}
+.blank .ln{width:100%;height:36.7px;border-bottom:5.4px solid}
+.blank .h{font-family:var(--zh);font-size:23.8px;color:var(--soft);margin-top:5.4px}
+.blank.c .ln{border-color:var(--blue)} .blank.l .ln{border-color:var(--pink)}
+#tools{display:flex;gap:15.4px}
+.ib{font-family:var(--head);width:69.1px;height:69.1px;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:32.4px;cursor:pointer}
+.ib:hover{background:rgba(255,255,255,.18)}
+
+/* ---------- main ---------- */
+#main{display:grid;grid-template-columns:1fr 518.4px;gap:30.7px;min-height:0}
+#mapWrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+#map{position:relative;aspect-ratio:1000/620;height:100%;max-width:100%}
+#map svg.bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rocket{position:absolute;width:8.2%;aspect-ratio:3/2;transform:translate(-50%,-50%) rotate(var(--a,0deg));transition:left .32s ease-in-out,top .32s ease-in-out,transform .32s;z-index:4;filter:drop-shadow(0 6.5px 6.5px rgba(0,0,0,.5))}
+.rocket svg{width:100%;height:100%;overflow:visible}
+.rocket .flame{opacity:0;transform-box:fill-box;transform-origin:right center}
+.rocket.moving .flame{opacity:1;animation:fl .1s infinite alternate}
+.rocket.hit{animation:hit .55s}
+.rocket.me{z-index:6;filter:drop-shadow(0 0 13.0px rgba(255,255,255,.9))}
+@keyframes fl{from{transform:scaleX(.7)}to{transform:scaleX(1.3)}}
+@keyframes hit{0%,100%{margin-left:0}20%{margin-left:-1.2%}40%{margin-left:1.2%}60%{margin-left:-.8%}80%{margin-left:.8%}}
+.rocket .sh{display:none}
+.rocket.shielded .sh{display:block}
+
+/* ---------- side panel ---------- */
+#side{display:flex;flex-direction:column;gap:15.1px;min-height:0}
+.box{background:rgba(20,26,69,.82);border:2px solid var(--line);border-radius:23.8px;padding:15.1px 23.0px}
+.boxT{font-family:var(--head);font-weight:600;font-size:25.9px;color:var(--soft);margin-bottom:10.8px;display:flex;justify-content:space-between;align-items:baseline}
+#turn{text-align:center;padding:15.1px 19.2px}
+#turn .who{font-family:var(--head);font-weight:700;font-size:38.9px;line-height:1.1}
+#turn .spk{font-size:31.3px;color:#ffe7a3;margin-top:6.5px;font-weight:700}
+#teams{display:flex;flex-direction:column;gap:6.5px}
+.tr{display:grid;grid-template-columns:28.1px 1fr auto;align-items:center;gap:13.4px;padding:5.9px 13.4px;border-radius:13.0px;font-weight:800;font-size:25.9px}
+.tr.on{background:rgba(255,255,255,.12)}
+.tr .chip{width:25.9px;height:25.9px;border-radius:50%}
+.tr .st{font-family:var(--head);font-weight:600;color:var(--soft);font-size:23.8px;white-space:nowrap}
+#planets{display:grid;grid-template-columns:repeat(4,1fr);gap:13.0px 23.0px;padding:0 19.2px}
+.pl{aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;font-family:var(--head);font-weight:700;font-size:36.7px;color:#fff;
+  background:radial-gradient(circle at 34% 30%,#9fb4ff 0%,#5b63d6 45%,#2c2b7a 100%);
+  box-shadow:inset -6.5px -7.6px 13.0px rgba(0,0,0,.4),0 0 15.1px rgba(140,150,255,.35);transition:transform .15s}
+.pl:hover{transform:scale(1.1)}
+.pl.used{background:#262a4d;color:#4b5080;box-shadow:none;cursor:default;transform:none}
+#pickHint{font-family:var(--head);font-weight:600;font-size:30.2px;color:var(--soft);margin-bottom:10.8px}
+#planetBox{flex:1;display:flex;flex-direction:column;justify-content:center}
+#action{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15.1px;text-align:center;border-color:var(--gold)}
+#action .mini{display:flex;align-items:center;gap:19.2px;background:#fff;color:#1b1f4a;border-radius:21.6px;padding:13.0px 23.0px;width:100%}
+#action .mini .ic{font-size:64.8px;line-height:1}
+#action .mini .nm{font-family:var(--head);font-weight:700;font-size:32.4px;text-align:left}
+#action .mini .ds{font-weight:700;font-size:28.1px;text-align:left;line-height:1.25}
+#action .mini .zh{color:#6a6f8f;font-size:27.0px;display:block}
+#amsg{font-family:var(--head);font-weight:500;font-size:35.6px;color:#ffe7a3;line-height:1.35}
+#acb{display:flex;flex-direction:column;gap:10.8px;width:100%}
+#acb .btn{font-size:30.2px;padding:11.9px 19.2px;width:100%}
+#acb{gap:8.6px}
+.rocket.pick{cursor:pointer;animation:bob .8s infinite alternate}
+.rocket.pick::after{content:"";position:absolute;inset:-25%;border-radius:50%;border:5.4px dashed #fff;animation:spin 3s linear infinite}
+@keyframes bob{to{margin-top:-1%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;border-radius:12px;z-index:10;background:rgba(4,6,24,.74);display:none;align-items:center;justify-content:center}
+.ov.show{display:flex}
+.card{background:var(--panel);border:2px solid rgba(255,255,255,.22);border-radius:34.6px;padding:28.1px 57.6px;width:min(1689.6px,1600px);max-height:1036.8px;display:flex;flex-direction:column;align-items:center;gap:19.4px;text-align:center;box-shadow:0 21.6px 64.8px rgba(0,0,0,.6)}
+.tag{font-family:var(--head);font-weight:600;font-size:28.1px;padding:6.5px 34.6px;border-radius:99px}
+.prompt{font-family:var(--head);font-weight:600;font-size:54.0px;line-height:1.2}
+.prompt .zh{display:block;font-size:36.7px;margin-top:8.6px}
+.prompt .sub{display:block;font-size:41.0px;font-weight:500;color:#dfe3ff;margin-top:6.5px}
+.media img.flag{height:259.2px;border:5.4px solid #fff;border-radius:8.6px;box-shadow:0 10.8px 32.4px rgba(0,0,0,.5)}
+.media .greet{display:flex;align-items:center;gap:46.1px}
+.media .greet img{height:194.4px;border:5.4px solid #fff;border-radius:8.6px}
+.media .greet .w{font-family:var(--head);font-weight:700;font-size:70.2px;color:var(--gold)}
+.play{width:194.4px;height:194.4px;border-radius:50%;border:none;background:#d0216e;color:#fff;font-size:97.2px;cursor:pointer;box-shadow:0 0 0 13.0px rgba(208,33,110,.3)}
+.play:active{transform:scale(.95)}
+.guide{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:11.5px;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.28);border-radius:21.6px;padding:13.0px 38.4px 15.1px;font-family:var(--head);font-weight:500;font-size:38.9px;line-height:1;width:100%}
+.guide .gl{font-family:var(--zh);font-size:27.0px;color:var(--soft);margin-right:11.5px;align-self:center}
+.guide .b{display:inline-flex;flex-direction:column;align-items:center;min-width:153.6px}
+.guide .b i{display:block;width:100%;height:36.7px;border-bottom:5.4px solid}
+.guide .b span{font-family:var(--zh);font-size:24.8px;color:var(--soft);margin-top:5.4px}
+.guide .b.c i{border-color:var(--blue)} .guide .b.l i{border-color:var(--pink)} .guide .b.g i{border-color:var(--gold)}
+.answer{display:none;font-family:var(--head);font-weight:500;font-size:42.1px;line-height:1.45;background:rgba(255,255,255,.07);border-radius:21.6px;padding:15.1px 42.2px}
+.answer.show{display:block}
+.answer .first{color:var(--gold);font-weight:700}
+.answer .c,.answer .l{color:#fff;padding:0 9.6px;border-radius:8.6px;font-weight:600;white-space:nowrap}
+.answer .c{background:#2563C9} .answer .l{background:#D0216E}
+.btns{display:flex;gap:23.0px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:var(--head);font-weight:600;font-size:32.4px;border:none;border-radius:99px;padding:14.0px 49.9px;cursor:pointer;color:#fff;box-shadow:0 6.5px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(4.3px);box-shadow:0 2.2px 0 rgba(0,0,0,.35)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.b-show{background:#5b63d6}.b-ok{background:#1fa463}.b-no{background:#d83a3a}.b-grey{background:#4b5080}.b-gold{background:#e9a400}
+.note{font-weight:700;font-size:32.4px;color:var(--soft)}
+#msg{font-family:var(--head);font-weight:500;font-size:36.7px;min-height:43.2px;color:#ffe7a3;line-height:1.35}
+.flip{perspective:1200px}
+.pcard{width:345.6px;height:453.6px;position:relative;transform-style:preserve-3d;transition:transform .8s}
+.pcard.open{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:28.1px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14.0px;padding:21.6px;border:6.5px solid #fff}
+.front{background:radial-gradient(circle at 50% 40%,#5b63d6,#262a6e);font-family:var(--head);font-size:140.4px;color:var(--gold)}
+.backf{transform:rotateY(180deg);background:#fff;color:#1b1f4a}
+.backf .ic{font-size:108.0px;line-height:1}
+.backf .nm{font-family:var(--head);font-weight:700;font-size:43.2px}
+.backf .ds{font-weight:700;font-size:34.6px;line-height:1.3}
+.backf .zh{color:#6a6f8f;font-size:32.4px}
+.set{width:min(1267.2px,980px);align-items:stretch;text-align:left}
+.row{display:flex;align-items:center;gap:26.9px;font-weight:800;font-size:29.2px;flex-wrap:wrap}
+.row label{min-width:288.0px}
+.seg button{font-family:var(--head);font-weight:600;font-size:29.2px;padding:6.5px 26.9px;margin-right:7.7px;border-radius:99px;border:2px solid var(--line);background:transparent;color:#fff;cursor:pointer}
+.seg button.on{background:var(--gold);color:#1b1f4a;border-color:var(--gold)}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:10.8px 19.2px}
+.names input{font-family:var(--body);font-weight:800;font-size:27.0px;padding:8.6px 17.3px;border-radius:13.0px;border:none;width:100%}
+.rules{font-weight:700;font-size:34.6px;line-height:1.65}
+.rules .zh{font-size:31.3px}
+.plist{display:grid;grid-template-columns:repeat(3,1fr);gap:10.8px 26.9px;font-weight:700;font-size:27.0px;color:#dfe3ff}
+.plist b{font-family:var(--head);font-weight:600;color:#fff}
+.big{font-family:var(--head);font-weight:700;font-size:86.4px;color:var(--gold)}
+.confetti{position:fixed;top:-32.4px;width:15.1px;height:23.8px;z-index:11;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(1188.0px) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="stage"><div id="app">
+  <div id="top">
+    <div id="title">SPACE RACE<small>太空競賽</small></div>
+    <div id="pattern">
+      <span>People in</span>
+      <span class="blank c"><span class="ln"></span><span class="h">國家</span></span>
+      <span>mainly speak</span>
+      <span class="blank l"><span class="ln"></span><span class="h">語言</span></span>
+      <span>.</span>
+    </div>
+    <div id="tools"><button class="ib" id="fsBtn" title="Full screen">⛶</button><button class="ib" id="rulesBtn" title="How to play">?</button><button class="ib" id="setBtn" title="Settings">⚙</button></div>
+  </div>
+  <div id="main">
+    <div id="mapWrap"><div id="map"></div></div>
+    <div id="side">
+      <div class="box" id="turn"></div>
+      <div class="box" id="teamBox"><div class="boxT">Teams <span class="zh" style="font-size:25.9px">隊伍</span></div><div id="teams"></div></div>
+      <div class="box" id="action" style="display:none"></div>
+      <div class="box" id="planetBox"><div id="pickHint">Pick a planet! <span class="zh">選一個星球！</span></div><div id="planets"></div></div>
+    </div>
+  </div>
+</div>
+<div class="ov" id="chal"><div class="card" id="chalCard"></div></div>
+<div class="ov" id="settings"><div class="card set" id="setCard"></div></div>
+<div class="ov" id="rules"><div class="card set" id="rulesCard"></div></div>
+<div class="ov" id="win"><div class="card" id="winCard"></div></div>
+</div>
+
+<script>
+/* =============== CONTENT: languages only, every answer ends with the sentence =============== */
+const A="assets/";
+const S=(c,l)=>`People in <span class="c">${c}</span> mainly speak <span class="l">${l}</span>.`;
+const C={
+  japan:{flag:"flag_japan.png", s:S("Japan","Japanese")},
+  korea:{flag:"flag_korea.png", s:S("South Korea","Korean")},
+  china:{flag:"flag_china.png", s:S("China","Mandarin")},
+  france:{flag:"flag_france.png", s:S("France","French")},
+  germany:{flag:"flag_germany.png", s:S("Germany","German")},
+  uk:{flag:"flag_uk.png", s:S("the UK","English")},
+  usa:{flag:"flag_usa.png", s:S("the USA","English")},
+  taiwan:{flag:"flag_taiwan.png", s:S("Taiwan","Mandarin and Taiwanese"), two:true},
+};
+const CHALLENGES=[
+  // flag -> sentence
+  ...["japan","korea","france","germany","uk","usa","taiwan"].map(k=>({type:"flag",k})),
+  // listen -> language + sentence
+  {type:"listen",k:"korea", audio:"ko_hello.mp3", first:"Korean!"},
+  {type:"listen",k:"japan", audio:"ja_hello.mp3", first:"Japanese!"},
+  {type:"listen",k:"china", audio:"zh_hello.mp3", first:"Mandarin!"},
+  {type:"listen",k:"france",audio:"fr_hello.mp3", first:"French!"},
+  // greeting -> greeting + sentence
+  {type:"greet",k:"japan",  word:"Hello",     audio:"ja_hello.mp3", first:"Konnichiwa!"},
+  {type:"greet",k:"japan",  word:"Goodbye",   audio:"ja_bye.mp3",   first:"Sayōnara!"},
+  {type:"greet",k:"korea",  word:"Hello",     audio:"ko_hello.mp3", first:"Annyeonghaseyo!"},
+  {type:"greet",k:"france", word:"Thank you", audio:"fr_thanks.mp3", first:"Merci!"},
+  {type:"greet",k:"germany",word:"Hello",     first:"Hallo!"},
+];
+const TYPES={
+  flag:  {tag:"🚩 Flag",   col:"#2563C9"},
+  listen:{tag:"🔊 Listen", col:"#D0216E"},
+  greet: {tag:"💬 Say it", col:"#1a9a5c"},
+};
+const POWERS={
+  boost:  {ic:"🚀",nm:"Boost!",        ds:"Move 2 more steps!",                  zh:"再前進 2 步！"},
+  turbo:  {ic:"⚡",nm:"Turbo!",        ds:"Take another turn!",                  zh:"再玩一回合！"},
+  push:   {ic:"☄️",nm:"Push!",         ds:"Push a team back 1 step!",            zh:"讓一隊後退 1 步！",target:true,n:1},
+  bigpush:{ic:"💥",nm:"Big Push!",     ds:"Push a team back 2 steps!",           zh:"讓一隊後退 2 步！",target:true,n:2},
+  hole:   {ic:"🌀",nm:"Black Hole!",   ds:"Swap places with a team!",            zh:"和一隊交換位置！",target:true},
+  shield: {ic:"🛡️",nm:"Shield!",       ds:"Block the next attack on your team!", zh:"擋住下一次攻擊！"},
+  meteor: {ic:"🌠",nm:"Meteor Shower!",ds:"All other teams go back 1 step!",     zh:"其他隊伍都後退 1 步！"},
+  lucky:  {ic:"⭐",nm:"Lucky Star!",   ds:"Move 1 more step!",                   zh:"再前進 1 步！"},
+  oops:   {ic:"🛸",nm:"Oops!",         ds:"No extra move this time.",            zh:"這次沒有額外前進。"},
+};
+const DECK=["boost","boost","turbo","turbo","push","push","push","bigpush","bigpush",
+            "hole","shield","shield","meteor","lucky","lucky","oops"];   // 16 = one per planet
+const COLORS=["#FF5A4E","#3D8BFF","#2DBE6C","#FFB020","#A65BFF","#FF5FA2"];
+
+/* =============== MAP =============== */
+const PATH="M 120 500 C 240 600 420 590 500 500 C 570 420 470 330 360 300 C 240 265 230 150 340 110 C 460 70 600 120 660 220 C 710 300 780 380 860 330 C 920 290 920 200 880 150";
+const OFFS=[[0,0],[-30,-22],[30,22],[30,-22],[-30,22],[0,-36]];
+let PTS=[];
+function buildMap(){
+  const m=document.getElementById("map");
+  m.innerHTML=`<svg class="bg" viewBox="0 0 1000 620">
+    <defs>
+      <radialGradient id="eg" cx="35%" cy="30%"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".65" stop-color="#2369d1"/><stop offset="1" stop-color="#0c2a68"/></radialGradient>
+      <radialGradient id="mg" cx="35%" cy="30%"><stop offset="0" stop-color="#ffb08a"/><stop offset=".65" stop-color="#d4502e"/><stop offset="1" stop-color="#6b1b0c"/></radialGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g opacity=".55">
+      <circle cx="790" cy="520" r="26" fill="#c9c3b8"/><circle cx="782" cy="512" r="5" fill="#a59f94"/><circle cx="798" cy="528" r="4" fill="#a59f94"/>
+      <circle cx="160" cy="150" r="34" fill="#e6b85a"/><ellipse cx="160" cy="150" rx="58" ry="12" fill="none" stroke="#f3d68f" stroke-width="5" transform="rotate(-18 160 150)"/>
+    </g>
+    <path id="trail" d="${PATH}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="34" stroke-linecap="round"/>
+    <path d="${PATH}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+    <g id="steps"></g>
+    <g id="earthG"><circle cx="0" cy="0" r="62" fill="url(#eg)"/>
+      <path d="M-30-24q12-10 22 0q8 10-5 18q-9 5-7 15q2 10-10 10q-12-8-7-22q2-13 7-21zM12-38q18 2 22 18q-8 5-15 0q-10-2-7-18zM10 14q15-5 22 8q-3 15-17 17q-10-10-5-25z" fill="#40c26f"/>
+      <text y="92" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#cfe4ff">Earth</text></g>
+    <g id="marsG"><circle cx="0" cy="0" r="70" fill="url(#mg)"/>
+      <circle cx="-22" cy="-18" r="10" fill="#b23a20" opacity=".7"/><circle cx="20" cy="20" r="15" fill="#b23a20" opacity=".55"/><circle cx="26" cy="-28" r="6" fill="#b23a20" opacity=".7"/>
+      <g transform="translate(18 -70)"><line x1="0" y1="0" x2="0" y2="-46" stroke="#fff" stroke-width="4"/><path d="M0-46h30l-6 9 6 9H0z" fill="#FFC93C"/></g>
+      <text y="100" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#ffd9c8">Mars</text></g>
+  </svg>`;
+  const trail=document.getElementById("trail"), L=trail.getTotalLength();
+  PTS=[];
+  for(let s=0;s<=cfg.steps;s++){
+    const at=L*s/cfg.steps, p=trail.getPointAtLength(at), q=trail.getPointAtLength(Math.min(L,at+4)), q0=trail.getPointAtLength(Math.max(0,at-4));
+    PTS.push({x:p.x,y:p.y,a:Math.atan2(q.y-q0.y,q.x-q0.x)*180/Math.PI});
+  }
+  const g=document.getElementById("steps");
+  PTS.forEach((p,s)=>{ if(s===0||s===cfg.steps) return;
+    g.insertAdjacentHTML("beforeend",`<circle cx="${p.x}" cy="${p.y}" r="22" fill="url(#glow)" opacity=".35"/><circle cx="${p.x}" cy="${p.y}" r="11" fill="#1d2463" stroke="#9fb4ff" stroke-width="3"/>`);
+  });
+  document.getElementById("earthG").setAttribute("transform",`translate(${PTS[0].x-10} ${PTS[0].y})`);
+  document.getElementById("marsG").setAttribute("transform",`translate(${PTS[cfg.steps].x+10} ${PTS[cfg.steps].y-10})`);
+  for(let i=0;i<cfg.teams;i++){
+    const r=document.createElement("div"); r.className="rocket"; r.id="r"+i; r.innerHTML=rocketSVG(COLORS[i]); m.appendChild(r);
+  }
+}
+function rocketSVG(col){
+  return `<svg viewBox="0 0 150 100">
+  <circle class="sh" cx="80" cy="50" r="62" fill="rgba(126,247,255,.15)" stroke="#7ef7ff" stroke-width="6"/>
+  <g class="flame"><path d="M30 50 L-8 37 L6 50 L-8 63 Z" fill="#ffb020"/><path d="M30 50 L4 43 L13 50 L4 57 Z" fill="#fff36b"/></g>
+  <path d="M42 30 L18 12 L28 40 Z" fill="${col}" stroke="#1b1f4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M42 70 L18 88 L28 60 Z" fill="${col}" stroke="#1b1f4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M28 33 Q92 18 142 50 Q92 82 28 67 Z" fill="#f4f6ff" stroke="#1b1f4a" stroke-width="4"/>
+  <path d="M112 35 Q133 42 142 50 Q133 58 112 65 Q119 50 112 35Z" fill="${col}" stroke="#1b1f4a" stroke-width="4"/>
+  <circle cx="84" cy="50" r="13" fill="#7fd3ff" stroke="#1b1f4a" stroke-width="4"/><circle cx="80" cy="46" r="4" fill="#fff"/>
+  <rect x="26" y="40" width="10" height="20" rx="2" fill="${col}" stroke="#1b1f4a" stroke-width="4"/></svg>`;
+}
+function placeRockets(){
+  const groups={};
+  for(let i=0;i<cfg.teams;i++){ (groups[G.pos[i]]=groups[G.pos[i]]||[]).push(i); }
+  for(let i=0;i<cfg.teams;i++){
+    const s=G.pos[i], p=PTS[s], k=groups[s].indexOf(i), n=groups[s].length, o=n>1?OFFS[k]:[0,0];
+    const r=document.getElementById("r"+i);
+    r.style.left=((p.x+o[0])/10)+"%"; r.style.top=((p.y+o[1])/6.2)+"%";
+    r.style.setProperty("--a",(s===cfg.steps?-30:p.a)+"deg");
+    r.classList.toggle("shielded",G.shield[i]); r.classList.toggle("me",i===G.turn);
+  }
+  renderTeams();
+}
+
+/* =============== STATE =============== */
+let cfg=load("sr2_cfg")||{teams:5,names:["Team 1","Team 2","Team 3","Team 4","Team 5","Team 6"],players:5,steps:10};
+let G;
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function newGame(){
+  const order=shuffle(CHALLENGES.map((_,i)=>i)), deck=shuffle(DECK);
+  G={pos:Array(cfg.teams).fill(0),shield:Array(cfg.teams).fill(false),speaker:Array(cfg.teams).fill(0),turn:0,
+     planets:order.map((c,k)=>({c,p:deck[k],used:false})),lastHit:null,over:false};
+  buildMap(); buildPlanets(); renderTurn(); placeRockets(); hideAction();
+}
+function buildPlanets(){
+  const b=document.getElementById("planets"); b.innerHTML="";
+  G.planets.forEach((p,k)=>{const e=document.createElement("button");e.className="pl"+(p.used?" used":"");e.textContent=k+1;
+    e.onclick=()=>{if(!p.used&&!G.over)openChallenge(k)};b.appendChild(e)});
+}
+function renderTeams(){
+  document.getElementById("teams").innerHTML=[...Array(cfg.teams).keys()].map(i=>
+    `<div class="tr ${i===G.turn?'on':''}"><span class="chip" style="background:${COLORS[i]}"></span><span>${esc(cfg.names[i])}${G.shield[i]?" 🛡️":""}</span>
+     <span class="st">${G.pos[i]>=cfg.steps?"🏁":G.pos[i]+" / "+cfg.steps}</span></div>`).join("");
+}
+function renderTurn(){
+  const i=G.turn;
+  document.getElementById("turn").innerHTML=`<div class="who" style="color:${COLORS[i]}">${esc(cfg.names[i])}</div><div class="spk">Your turn! <span class="zh" style="color:#ffe7a3">換你們了！</span></div>`;
+  document.getElementById("turn").style.borderColor=COLORS[i];
+  if(PTS.length) placeRockets();
+}
+
+/* =============== SOUND =============== */
+let AC;function beep(f1,f2,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);g.gain.setValueAtTime(.16,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={step:()=>beep(500,820,.18),down:()=>beep(700,160,.45),ok:()=>{beep(520,780,.14);setTimeout(()=>beep(780,1040,.2),130)},no:()=>beep(260,120,.4)};
+let player=new Audio();
+function playAudio(f){player.pause();player=new Audio(A+f);player.play().catch(()=>{})}
+
+/* =============== MOVEMENT (step by step along the path) =============== */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function move(i,d){
+  const target=Math.max(0,Math.min(cfg.steps,G.pos[i]+d)), dir=Math.sign(target-G.pos[i]), r=document.getElementById("r"+i);
+  if(!dir) return 0;
+  const start=G.pos[i];
+  if(dir>0) r.classList.add("moving"); else {r.classList.remove("hit");void r.offsetWidth;r.classList.add("hit");sfx.down();}
+  while(G.pos[i]!==target){ G.pos[i]+=dir; placeRockets(); if(dir>0) sfx.step(); await wait(340); }
+  r.classList.remove("moving");
+  return G.pos[i]-start;
+}
+function won(i){ if(G.pos[i]>=cfg.steps){ G.over=true; closeChal(); setTimeout(()=>showWin(i),500); return true;} return false; }
+
+/* =============== CHALLENGE =============== */
+const $=id=>document.getElementById(id);
+const B=(cls,hint)=>`<span class="b ${cls}"><i></i><span>${hint}</span></span>`;
+function guideHTML(c,co){
+  const first = c.type==="listen" ? B("l","語言")+"<span>!</span>" : c.type==="greet" ? B("g","問候語")+"<span>!</span>" : "";
+  const langs = co.two ? B("l","語言")+"<span>and</span>"+B("l","語言") : B("l","語言");
+  return `<div class="guide"><span class="gl">句型</span>${first}<span>People in</span>${B("c","國家")}<span>mainly speak</span>${langs}<span>.</span></div>`;
+}
+let cur=null;
+function closeChal(){$("chal").classList.remove("show")}
+function openChallenge(k){
+  const p=G.planets[k], c=CHALLENGES[p.c], ty=TYPES[c.type], co=C[c.k];
+  cur={k,p,c,team:G.turn};
+  let prompt, media;
+  if(c.type==="flag"){ prompt=`Say the sentence!<span class="zh">說出句子！</span>`; media=`<img class="flag" src="${A+co.flag}">`; }
+  if(c.type==="listen"){ prompt=`Which language? Say the sentence!<span class="zh">是哪一種語言？說出句子！</span>`; media=`<button class="play" id="playBtn">🔊</button>`; }
+  if(c.type==="greet"){ prompt=`Say <span style="color:var(--gold)">${c.word}</span>${c.inLang?` in ${c.inLang}`:""}!<span class="sub">Then say the sentence.</span><span class="zh">說出這句問候語，再說出句子！</span>`;
+    media=`<div class="greet"><img src="${A+co.flag}"><span class="w">“${c.word}”</span></div>`; }
+  const ans=(c.first?`<span class="first">${c.first}</span><br>`:"")+co.s;
+  $("chalCard").innerHTML=`
+    <span class="tag" style="background:${ty.col}">Planet ${k+1} · ${ty.tag}</span>
+    ${guideHTML(c,co)}
+    <div class="prompt">${prompt}</div>
+    <div class="media">${media}</div>
+    <div class="answer" id="ans">${ans}</div>
+    <div class="btns" id="cb"><button class="btn b-show" id="showBtn">Show answer</button><button class="btn b-ok" id="okBtn">✓ Correct</button><button class="btn b-no" id="noBtn">✗ Wrong</button></div>`;
+  $("chal").classList.add("show");
+  if(c.type==="listen"){ $("playBtn").onclick=()=>playAudio(c.audio); setTimeout(()=>playAudio(c.audio),400); }
+  $("showBtn").onclick=()=>{ $("ans").classList.add("show"); if(c.type==="greet"&&c.audio) playAudio(c.audio); };
+  $("okBtn").onclick=()=>answered(true);
+  $("noBtn").onclick=()=>answered(false);
+}
+function answered(ok){
+  const t=cur.team; cur.p.used=true; buildPlanets();
+  $("cb").innerHTML="";
+  if(ok){ sfx.ok(); closeChal(); move(t,1).then(()=>{ if(won(t)) return; setTimeout(showPower,250); }); }
+  else{
+    sfx.no(); $("ans").classList.add("show");
+    const others=[...Array(cfg.teams).keys()].filter(x=>x!==t);
+    $("cb").innerHTML=`<div class="note" style="width:100%">Steal! Which team can say it? <span class="zh">搶答！</span></div>`+
+      others.map(x=>`<button class="btn" style="background:${COLORS[x]}" data-t="${x}">${esc(cfg.names[x])}</button>`).join("")+
+      `<button class="btn b-grey" id="noSteal">No steal</button>`;
+    $("cb").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>steal(+b.dataset.t));
+    $("noSteal").onclick=endTurn;
+  }
+}
+function steal(x){
+  $("cb").innerHTML=`<div class="note" style="width:100%"><span style="color:${COLORS[x]}">${esc(cfg.names[x])}</span> answers. Correct?</div>
+    <button class="btn b-ok" id="sOk">✓ Correct (+1 step)</button><button class="btn b-no" id="sNo">✗ Wrong</button>`;
+  $("sOk").onclick=()=>{ sfx.ok(); closeChal(); move(x,1).then(()=>{ if(!won(x)) endTurn(); }); };
+  $("sNo").onclick=()=>{ sfx.no(); endTurn(); };
+}
+function showPower(){
+  const pw=POWERS[cur.p.p];
+  $("chalCard").innerHTML=`
+    <div class="prompt">Power card! <span class="zh" style="display:inline;font-size:38.9px">能量卡！</span></div>
+    <div class="flip"><div class="pcard" id="pc"><div class="face front">?</div>
+      <div class="face backf"><div class="ic">${pw.ic}</div><div class="nm">${pw.nm}</div><div class="ds">${pw.ds}</div><div class="zh">${pw.zh}</div></div></div></div>
+    <div id="msg"></div>
+    <div class="btns" id="cb"><button class="btn b-gold" id="flipBtn">Open the card!</button></div>`;
+  $("chal").classList.add("show");
+  $("flipBtn").onclick=()=>{ $("pc").classList.add("open"); $("cb").innerHTML=""; sfx.ok(); setTimeout(()=>{ closeChal(); showAction(); applyPower(); },1700); };
+}
+const tn=i=>`<span style="color:${COLORS[i]};font-weight:700">${esc(cfg.names[i])}</span>`;
+function blocked(i){ if(G.shield[i]){G.shield[i]=false;placeRockets();return true} return false; }
+function showAction(){
+  const pw=POWERS[cur.p.p];
+  $("action").innerHTML=`<div class="mini"><span class="ic">${pw.ic}</span><span><div class="nm">${pw.nm}</div><div class="ds">${pw.ds}<span class="zh">${pw.zh}</span></div></span></div>
+    <div id="amsg"></div><div id="acb"></div>`;
+  $("planetBox").style.display="none"; $("teamBox").style.display="none"; $("action").style.display="flex";
+}
+function hideAction(){ $("action").style.display="none"; $("planetBox").style.display="flex"; $("teamBox").style.display="block"; clearPick(); }
+function clearPick(){ document.querySelectorAll(".rocket.pick").forEach(r=>{r.classList.remove("pick");r.onclick=null}); }
+async function applyPower(){
+  const t=cur.team, key=cur.p.p, pw=POWERS[key];
+  const done=(m,again)=>{ clearPick(); $("amsg").innerHTML=m; $("acb").innerHTML=`<button class="btn b-gold" id="goBtn">${again?"Go again! ⚡":"Next team ▶"}</button>`;
+    $("goBtn").onclick=()=>{ hideAction(); again?renderTurn():endTurn(); }; };
+  if(key==="boost"||key==="lucky"){ const d=await move(t,key==="boost"?2:1); if(won(t)){hideAction();return;} return done(`${tn(t)} moves ${d} more step${d===1?"":"s"}!`); }
+  if(key==="oops") return done("Better luck next time!");
+  if(key==="turbo") return done(`${tn(t)} goes again!`,true);
+  if(key==="shield"){ G.shield[t]=true; placeRockets(); return done(`${tn(t)} has a shield! 🛡️`); }
+  if(key==="meteor"){ const lines=[];
+    await Promise.all([...Array(cfg.teams).keys()].filter(i=>i!==t).map(i=>{ if(blocked(i)){lines.push(`${tn(i)}: blocked by the shield!`);return 0} return move(i,-1); }));
+    return done("Meteor shower! ☄️"+(lines.length?`<br><span style="font-size:24.8px">${lines.join("<br>")}</span>`:"")); }
+  const others=[...Array(cfg.teams).keys()].filter(x=>x!==t);
+  if(others.every(x=>x===G.lastHit)) G.lastHit=null;
+  const ok=others.filter(x=>x!==G.lastHit);
+  $("amsg").innerHTML=`Choose a team: <span class="zh">選一隊：</span><div style="font-size:28.1px;color:var(--soft)">Tap a button or a rocket.</div>`+
+    (G.lastHit!==null&&G.lastHit!==t?`<div style="font-size:28.1px;color:var(--soft)">${esc(cfg.names[G.lastHit])} was just hit, so you can't choose them.</div>`:"");
+  $("acb").innerHTML=others.map(x=>`<button class="btn" style="background:${COLORS[x]}" data-t="${x}" ${x===G.lastHit?"disabled":""}>${esc(cfg.names[x])} · ${G.pos[x]}/${cfg.steps}${G.shield[x]?" 🛡️":""}</button>`).join("");
+  let picked=false;
+  const choose=async x=>{
+    if(picked) return; picked=true; clearPick(); G.lastHit=x; $("acb").innerHTML="";
+    if(blocked(x)) return done(`${tn(x)}'s shield blocks it! 🛡️`);
+    if(key==="hole"){ const a=G.pos[t]; G.pos[t]=G.pos[x]; G.pos[x]=a; sfx.down(); placeRockets(); await wait(500);
+      if(won(t)){hideAction();return;} return done(`${tn(t)} and ${tn(x)} swap places! 🌀`); }
+    const d=await move(x,-pw.n);
+    done(d===0?`${tn(x)} is already on Earth!`:`${tn(x)} goes back ${-d} step${d===-1?"":"s"}!`);
+  };
+  $("acb").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>choose(+b.dataset.t));
+  ok.forEach(x=>{ const r=$("r"+x); r.classList.add("pick"); r.onclick=()=>choose(x); });
+}
+function endTurn(){
+  closeChal(); hideAction();
+  if(G.planets.every(p=>p.used)){ const best=Math.max(...G.pos); G.over=true; return showWin(G.pos.indexOf(best),true); }
+  G.turn=(cur.team+1)%cfg.teams; renderTurn();
+}
+
+/* =============== WIN =============== */
+function showWin(i,closest){
+  $("winCard").innerHTML=`<div style="width:280.8px">${rocketSVG(COLORS[i])}</div><div class="big">${esc(cfg.names[i])} wins!</div>
+    <div class="prompt" style="font-size:38.9px">${closest?"Closest to Mars!":"Landed on Mars!"}</div>
+    <div class="btns"><button class="btn b-gold" id="again">Play again</button><button class="btn b-grey" id="closeWin">Close</button></div>`;
+  $("win").classList.add("show"); sfx.ok();
+  for(let k=0;k<120;k++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=COLORS[k%6];
+    c.style.animationDuration=(2+Math.random()*3)+"s";c.style.animationDelay=(Math.random()*1.5)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}
+  $("again").onclick=()=>{$("win").classList.remove("show");newGame()};
+  $("closeWin").onclick=()=>$("win").classList.remove("show");
+}
+
+/* =============== SETTINGS & RULES =============== */
+function openSettings(){
+  const seg=(k,vals,v)=>`<span class="seg" data-k="${k}">`+vals.map(x=>`<button class="${x===v?'on':''}" data-v="${x}">${x}</button>`).join("")+`</span>`;
+  $("setCard").innerHTML=`<div class="prompt" style="text-align:center">Settings</div>
+    <div class="row"><label>Number of teams</label>${seg("teams",[2,3,4,5,6],cfg.teams)}</div>
+    <div class="row"><label>Steps to Mars</label>${seg("steps",[6,8,10,12],cfg.steps)}</div>
+    <div class="row" style="align-items:flex-start"><label>Team names</label><div class="names" id="names"></div></div>
+    <div class="note">Saving starts a new game.</div>
+    <div class="btns"><button class="btn b-ok" id="saveSet">Save &amp; new game</button><button class="btn b-grey" id="cancelSet">Cancel</button></div>`;
+  const tmp={...cfg,names:cfg.names.slice()};
+  const draw=()=>{$("names").innerHTML=[...Array(tmp.teams).keys()].map(i=>`<input style="border-left:13.0px solid ${COLORS[i]}" value="${esc(tmp.names[i])}" data-i="${i}" maxlength="14">`).join("");
+    document.querySelectorAll("#names input").forEach(n=>n.oninput=()=>tmp.names[+n.dataset.i]=n.value||("Team "+(+n.dataset.i+1)))};
+  draw();
+  $("setCard").querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    s.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");tmp[s.dataset.k]=+b.dataset.v;if(s.dataset.k==="teams")draw()}));
+  $("saveSet").onclick=()=>{cfg=tmp;save("sr2_cfg",cfg);$("settings").classList.remove("show");newGame()};
+  $("cancelSet").onclick=()=>$("settings").classList.remove("show");
+  $("settings").classList.add("show");
+}
+function openRules(){
+  $("rulesCard").innerHTML=`<div class="prompt" style="text-align:center">How to Play <span class="zh" style="display:inline;font-size:38.9px">遊戲規則</span></div>
+    <div class="rules">1. Pick a planet. <span class="zh">選一個星球。</span><br>2. Say the sentence. <span class="zh">說出句子。</span><br>
+      3. Correct? Move 1 step and open a power card! <span class="zh">答對了？前進 1 步，打開能量卡！</span><br>4. First to Mars wins! <span class="zh">最先到火星的隊伍獲勝！</span></div>
+    <div class="plist">${Object.values(POWERS).map(p=>`<div>${p.ic} <b>${p.nm}</b> ${p.ds}</div>`).join("")}</div>
+    <div class="btns"><button class="btn b-gold" id="closeRules">OK!</button></div>`;
+  $("closeRules").onclick=()=>$("rules").classList.remove("show");
+  $("rules").classList.add("show");
+}
+$("setBtn").onclick=openSettings;
+function fit(){ const k=Math.min(innerWidth/1920,innerHeight/1080); $("stage").style.transform=`translate(-50%,-50%) scale(${k})`; }
+addEventListener("resize",fit); fit();
+$("fsBtn").onclick=()=>{ const d=document, el=d.documentElement;
+  if(!(d.fullscreenElement||d.webkitFullscreenElement)) (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);
+  else (d.exitFullscreen||d.webkitExitFullscreen).call(d); }; $("rulesBtn").onclick=openRules;
+(function(){const s=$("sky");for(let i=0;i<160;i++){const d=document.createElement("div");d.className="star";const z=Math.random()*2.2+.6;d.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3.5}s`;s.appendChild(d)}})();
+let started=false; function start(){ if(started) return; started=true; newGame(); openRules(); }
+(document.fonts?document.fonts.ready:Promise.resolve()).then(start); setTimeout(start,2500);
+</script>
+</body>
+</html>
