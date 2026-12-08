@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Country Info: Languages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--head:"Fredoka","Comic Sans MS",sans-serif;--body:"Nunito","Comic Sans MS",sans-serif;--zh:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --blue:#2563C9;--pink:#D0216E;--green:#1a9a5c;--ink:#1b1f4a;--soft:#6a6f8f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#EAF1F8}
+body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-select:none;
+  background-image:linear-gradient(#d9e4f0 1px,transparent 1px),linear-gradient(90deg,#d9e4f0 1px,transparent 1px);background-size:40px 40px}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;display:flex;flex-direction:column;padding:18px 22px;gap:14px}
+#top{display:flex;align-items:center;justify-content:space-between}
+#top h1{font-family:var(--head);font-weight:700;font-size:44px;color:#1B6A8A}
+#top h1 span{font-family:var(--zh);font-size:26px;color:#8a8a8a;font-weight:500;margin-left:14px}
+#top button{font-family:var(--head);font-size:24px;border:none;border-radius:99px;padding:10px 22px;background:#fff;color:var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.12);cursor:pointer}
+#grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:16px;min-height:0}
+.panel{background:#fff;border-radius:22px;box-shadow:0 4px 14px rgba(30,50,90,.12);padding:16px 20px;display:flex;flex-direction:column;min-height:0;position:relative;border:3px solid transparent}
+.panel .num{position:absolute;top:12px;left:16px;font-family:var(--head);font-weight:700;font-size:22px;color:#b8c0d8}
+/* search state */
+.search{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.search .q{font-family:var(--head);font-weight:600;font-size:30px}
+.search .q span{display:block;text-align:center;font-family:var(--zh);font-size:20px;color:var(--soft);font-weight:500}
+.search input{font-family:var(--head);font-size:30px;width:88%;padding:12px 18px;border-radius:14px;border:3px solid #c9d4ea;outline:none;text-align:center}
+.search input:focus{border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:95%}
+.chip{display:flex;align-items:center;gap:8px;font-family:var(--head);font-weight:600;font-size:21px;padding:6px 12px 6px 6px;border-radius:99px;border:2px solid #dbe3f3;background:#f6f8fd;cursor:pointer}
+.chip img{height:24px;border-radius:4px;border:1px solid #ccd}
+.chip:hover{background:#e7eefc}
+/* info state */
+.info{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.head{display:flex;align-items:center;gap:14px;padding-left:28px}
+.head img{height:50px;border:3px solid var(--blue);border-radius:6px}
+.head .cn{font-family:var(--head);font-weight:700;font-size:38px;color:var(--blue);line-height:1}
+.head .zhn{font-family:var(--zh);font-size:20px;color:var(--soft)}
+.head .x{margin-left:auto;font-family:var(--head);font-size:22px;border:none;background:#eef1f8;border-radius:99px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.lbl{font-family:var(--head);font-weight:600;font-size:20px;color:var(--soft)}
+.lbl span{font-family:var(--zh);font-size:16px;margin-left:6px}
+.langs{display:flex;gap:10px}
+.lang{flex:1;background:#fdeef4;border-radius:12px;padding:6px 10px;font-family:var(--head);font-weight:600;font-size:27px;color:var(--pink);display:flex;align-items:center;gap:8px}
+.lang b{font-family:var(--head);color:#c9a0b4;font-size:18px}
+.lang i{font-style:normal;font-family:var(--zh);font-size:18px;color:var(--soft);margin-left:auto}
+.lang.empty{background:#f4f4f6;color:#b0b3c2;font-size:20px}
+.greets{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+.greets .g{font-family:var(--head);font-weight:600;font-size:22px;color:var(--green)}
+.greets .g span{font-family:var(--zh);font-size:16px;color:var(--soft);margin-left:4px}
+.greets .w{font-family:var(--head);font-weight:600;font-size:26px;color:var(--pink);display:flex;align-items:center;gap:8px;cursor:pointer}
+.greets .w .sp{font-size:18px;opacity:.6}
+.greets .w.na{cursor:default}
+.fact{background:#FFF8E1;border-radius:12px;padding:8px 12px;font-family:var(--zh);font-size:20px;line-height:1.45;font-weight:500;margin-top:auto}
+.fact b{font-family:var(--head);color:#B8860B;font-size:18px;display:block}
+.fact small{display:block;font-family:var(--body);font-size:15px;color:var(--soft);font-weight:700;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top"><h1>🌏 Find Your Country<span>找到你的國家</span></h1><button id="clear">⟳ Clear all</button></div>
+  <div id="grid"></div>
+</div>
+<script>
+const A="a/";
+const D={
+ japan:{n:"Japan",zh:"日本",flag:"flag_japan.png",alt:["japan","日本"],
+   langs:[["Japanese","日語"]],
+   g:[["Konnichiwa","ja_hi"],["Arigatō","n1"],["Sayōnara","ja_bye"]],
+   fact:"日文有三種文字：平假名、片假名和漢字，常常在同一個句子裡一起用！",en:"Japanese uses three writing systems, often in the same sentence."},
+ korea:{n:"South Korea",zh:"韓國",flag:"flag_korea.png",alt:["south korea","korea","韓國","南韓"],
+   langs:[["Korean","韓語"]],
+   g:[["Annyeonghaseyo","ko_hi"],["Gamsahamnida","n2"],["Annyeonghi gaseyo","n3"]],
+   fact:"韓文字母是世宗大王在 1443 年創造的。韓國每年 10 月 9 日是「韓文日」！",en:"The Korean alphabet was created by King Sejong in 1443. October 9 is Hangul Day."},
+ china:{n:"China",zh:"中國",flag:"flag_china.png",alt:["china","中國","中國大陸"],
+   langs:[["Mandarin","華語"]],
+   g:[["Nǐ hǎo","zh_hi"],["Xièxie",""],["Zàijiàn",""]],
+   fact:"中國大陸寫的是簡體字，台灣寫的是繁體字。例如「謝謝」在中國大陸寫成「谢谢」。",en:"China uses simplified characters; Taiwan uses traditional characters."},
+ canada:{n:"Canada",zh:"加拿大",flag:"flag_canada.png",alt:["canada","加拿大"],
+   langs:[["English","英語"],["French","法語"]],
+   g:[["Hello / Bonjour","ca_hi"],["Thank you / Merci","ca_ty"],["Goodbye / Au revoir","ca_bye"]],
+   fact:"加拿大有兩種官方語言：英語和法語。大部分人說英語，但魁北克省的人大多說法語。",en:"Canada has two official languages. Most people speak English; most people in Quebec speak French."},
+ swiss:{n:"Switzerland",zh:"瑞士",flag:"flag_switzerland.png",alt:["switzerland","瑞士"],
+   langs:[["German","德語"],["French","法語"]],
+   g:[["Grüezi","ch_hi"],["Merci","merci"],["Tschüss","n5"]],
+   fact:"瑞士有四種官方語言：德語、法語、義大利語和羅曼什語！",en:"Switzerland has four official languages: German, French, Italian and Romansh."},
+ usa:{n:"USA",zh:"美國",flag:"flag_usa.png",alt:["usa","us","america","united states","美國"],
+   langs:[["English","英語"]],
+   g:[["Hello","en_hi"],["Thank you","n6"],["Goodbye","n7"]],
+   fact:"美國有超過 4,000 萬人在家說西班牙語！",en:"More than 40 million people in the USA speak Spanish at home."},
+};
+const KEYS=Object.keys(D);
+const grid=document.getElementById("grid");
+let player=new Audio();
+function play(f){ if(!f) return; player.pause(); player=new Audio(A+f+".mp3"); player.play().catch(()=>{}); }
+function find(q){ q=q.trim().toLowerCase(); if(!q) return null;
+  return KEYS.find(k=>D[k].alt.some(a=>a===q)) || KEYS.find(k=>D[k].alt.some(a=>a.startsWith(q)||a.includes(q))); }
+function searchView(p,i){
+  p.style.borderColor="transparent";
+  p.innerHTML=`<div class="num">${i+1}</div><div class="search">
+    <div class="q">Type your country<span>輸入你的國家</span></div>
+    <input type="text" placeholder="e.g. Japan / 日本" autocomplete="off">
+    <div class="chips">${KEYS.map(k=>`<div class="chip" data-k="${k}"><img src="${A+D[k].flag}">${D[k].n}</div>`).join("")}</div></div>`;
+  const inp=p.querySelector("input");
+  inp.onkeydown=e=>{ if(e.key==="Enter"){ const k=find(inp.value); if(k) infoView(p,i,k); else { inp.style.borderColor="#d83a3a"; setTimeout(()=>inp.style.borderColor="",600);} } };
+  inp.oninput=()=>{ const k=find(inp.value); p.querySelectorAll(".chip").forEach(c=>c.style.display=(!inp.value.trim()||c.dataset.k===k||D[c.dataset.k].alt.some(a=>a.includes(inp.value.trim().toLowerCase())))?"flex":"none"); };
+  p.querySelectorAll(".chip").forEach(c=>c.onclick=()=>infoView(p,i,c.dataset.k));
+}
+function infoView(p,i,k){
+  const c=D[k]; p.style.borderColor="#2563C9";
+  const L=[0,1].map(j=>c.langs[j]?`<div class="lang"><b>${j+1}.</b>${c.langs[j][0]}<i>${c.langs[j][1]}</i></div>`:`<div class="lang empty"><b>${j+1}.</b>(none)</div>`).join("");
+  const G=["Hello 你好","Thank you 謝謝","Goodbye 再見"].map((h,j)=>{ const [w,a]=c.g[j]; const [e,z]=[h.replace(/ [^ ]+$/,""),h.split(" ").pop()];
+    return `<div class="g">${e}<span>${z}</span></div><div class="w ${a?'':'na'}" data-a="${a}">${w}${a?' <span class="sp">🔊</span>':''}</div>`; }).join("");
+  p.innerHTML=`<div class="num">${i+1}</div><div class="info">
+    <div class="head"><img src="${A+c.flag}"><div><div class="cn">${c.n}</div><div class="zhn">${c.zh}</div></div><button class="x">✕</button></div>
+    <div class="lbl">Main Language(s)<span>主要語言</span></div><div class="langs">${L}</div>
+    <div class="lbl">Say Hello!<span>學說當地語言</span></div><div class="greets">${G}</div>
+    <div class="fact"><b>💡 Did You Know? 你知道嗎？</b>${c.fact}<small>${c.en}</small></div></div>`;
+  p.querySelector(".x").onclick=()=>searchView(p,i);
+  p.querySelectorAll(".w[data-a]").forEach(w=>w.onclick=()=>play(w.dataset.a));
+}
+for(let i=0;i<6;i++){ const p=document.createElement("div"); p.className="panel"; grid.appendChild(p); searchView(p,i); }
+document.getElementById("clear").onclick=()=>[...grid.children].forEach((p,i)=>searchView(p,i));
+function fit(){ const s=Math.min(innerWidth/1920,innerHeight/1080); document.getElementById("stage").style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener("resize",fit); fit();
+</script>
+</body>
+</html>
