@@ -35,6 +35,7 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
 .blank .h{font-family:var(--zh);font-size:23.8px;color:var(--soft);margin-top:5.4px}
 .blank.c .ln{border-color:var(--blue)} .blank.l .ln{border-color:var(--pink)}
 #tools{display:flex;gap:15.4px}
+.ib.fs{width:auto;border-radius:35px;padding:0 24px;font-size:28px;font-weight:600}
 .ib{font-family:var(--head);width:69.1px;height:69.1px;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:32.4px;cursor:pointer}
 .ib:hover{background:rgba(255,255,255,.18)}
 
@@ -64,6 +65,9 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
 #teams{display:flex;flex-direction:column;gap:6.5px}
 .tr{display:grid;grid-template-columns:28.1px 1fr auto;align-items:center;gap:13.4px;padding:5.9px 13.4px;border-radius:13.0px;font-weight:800;font-size:25.9px}
 .tr.on{background:rgba(255,255,255,.12)}
+.tr{cursor:pointer}.tr:hover{background:rgba(255,255,255,.07)}
+.tr .go{font-size:20px;color:#ffe7a3;margin-left:8px;font-weight:700}
+#turnHint{font-size:19px;color:var(--soft);font-weight:700;margin:-4px 0 6px}
 .tr .chip{width:25.9px;height:25.9px;border-radius:50%}
 .tr .st{font-family:var(--head);font-weight:600;color:var(--soft);font-size:23.8px;white-space:nowrap}
 #planets{display:grid;grid-template-columns:repeat(4,1fr);gap:13.0px 23.0px;padding:0 19.2px}
@@ -159,13 +163,13 @@ body{font-family:var(--body);color:#fff;background:#070a24;user-select:none;-web
       <span class="blank l"><span class="ln"></span><span class="h">語言</span></span>
       <span>.</span>
     </div>
-    <div id="tools"><button class="ib" id="fsBtn" title="Full screen">⛶</button><button class="ib" id="rulesBtn" title="How to play">?</button><button class="ib" id="setBtn" title="Settings">⚙</button></div>
+    <div id="tools"><button class="ib fs" id="fsBtn" title="Full screen">⛶ Full screen</button><button class="ib" id="rulesBtn" title="How to play">?</button><button class="ib" id="setBtn" title="Settings">⚙</button></div>
   </div>
   <div id="main">
     <div id="mapWrap"><div id="map"></div></div>
     <div id="side">
       <div class="box" id="turn"></div>
-      <div class="box" id="teamBox"><div class="boxT">Teams <span class="zh" style="font-size:25.9px">隊伍</span></div><div id="teams"></div></div>
+      <div class="box" id="teamBox"><div class="boxT">Teams <span class="zh" style="font-size:25.9px">隊伍</span></div><div id="turnHint">Tap a team to give them the turn.</div><div id="teams"></div></div>
       <div class="box" id="action" style="display:none"></div>
       <div class="box" id="planetBox"><div id="pickHint">Pick a planet! <span class="zh">選一個星球！</span></div><div id="planets"></div></div>
     </div>
@@ -315,6 +319,11 @@ function renderTeams(){
   document.getElementById("teams").innerHTML=[...Array(cfg.teams).keys()].map(i=>
     `<div class="tr ${i===G.turn?'on':''}"><span class="chip" style="background:${COLORS[i]}"></span><span>${esc(cfg.names[i])}${G.shield[i]?" 🛡️":""}</span>
      <span class="st">${G.pos[i]>=cfg.steps?"🏁":G.pos[i]+" / "+cfg.steps}</span></div>`).join("");
+  document.querySelectorAll("#teams .tr").forEach((r,i)=>r.onclick=()=>setTurn(i));
+}
+function setTurn(i){
+  if(G.over||$("chal").classList.contains("show")||$("action").style.display!=="none") return;
+  G.turn=i; delete G.resumeFrom; renderTurn(); renderTeams();
 }
 function renderTurn(){
   const i=G.turn;
@@ -354,7 +363,7 @@ let cur=null;
 function closeChal(){$("chal").classList.remove("show")}
 function openChallenge(k){
   const p=G.planets[k], c=CHALLENGES[p.c], ty=TYPES[c.type], co=C[c.k];
-  cur={k,p,c,team:G.turn};
+  cur={k,p,c,team:G.turn}; if(G.resumeFrom!==undefined){ cur.orig=G.resumeFrom; delete G.resumeFrom; }
   let prompt, media;
   if(c.type==="flag"){ prompt=`Say the sentence!<span class="zh">說出句子！</span>`; media=`<img class="flag" src="${A+co.flag}">`; }
   if(c.type==="listen"){ prompt=`Which language? Say the sentence!<span class="zh">是哪一種語言？說出句子！</span>`; media=`<button class="play" id="playBtn">🔊</button>`; }
@@ -391,7 +400,7 @@ function answered(ok){
 function steal(x){
   $("cb").innerHTML=`<div class="note" style="width:100%"><span style="color:${COLORS[x]}">${esc(cfg.names[x])}</span> answers. Correct?</div>
     <button class="btn b-ok" id="sOk">✓ Correct (+1 step)</button><button class="btn b-no" id="sNo">✗ Wrong</button>`;
-  $("sOk").onclick=()=>{ sfx.ok(); closeChal(); move(x,1).then(()=>{ if(!won(x)) endTurn(); }); };
+  $("sOk").onclick=()=>{ sfx.ok(); closeChal(); cur.orig=cur.team; cur.team=x; G.turn=x; renderTurn(); renderTeams(); move(x,1).then(()=>{ if(won(x)) return; setTimeout(showPower,250); }); };
   $("sNo").onclick=()=>{ sfx.no(); endTurn(); };
 }
 function showPower(){
@@ -418,7 +427,7 @@ function clearPick(){ document.querySelectorAll(".rocket.pick").forEach(r=>{r.cl
 async function applyPower(){
   const t=cur.team, key=cur.p.p, pw=POWERS[key];
   const done=(m,again)=>{ clearPick(); $("amsg").innerHTML=m; $("acb").innerHTML=`<button class="btn b-gold" id="goBtn">${again?"Go again! ⚡":"Next team ▶"}</button>`;
-    $("goBtn").onclick=()=>{ hideAction(); again?renderTurn():endTurn(); }; };
+    $("goBtn").onclick=()=>{ hideAction(); if(again){ if(cur.orig!==undefined) G.resumeFrom=cur.orig; G.turn=cur.team; renderTurn(); renderTeams(); } else endTurn(); }; };
   if(key==="boost"||key==="lucky"){ const d=await move(t,key==="boost"?2:1); if(won(t)){hideAction();return;} return done(`${tn(t)} moves ${d} more step${d===1?"":"s"}!`); }
   if(key==="oops") return done("Better luck next time!");
   if(key==="turbo") return done(`${tn(t)} goes again!`,true);
@@ -447,7 +456,7 @@ async function applyPower(){
 function endTurn(){
   closeChal(); hideAction();
   if(G.planets.every(p=>p.used)){ const best=Math.max(...G.pos); G.over=true; return showWin(G.pos.indexOf(best),true); }
-  G.turn=(cur.team+1)%cfg.teams; renderTurn();
+  G.turn=((cur.orig!==undefined?cur.orig:cur.team)+1)%cfg.teams; renderTurn(); renderTeams();
 }
 
 /* =============== WIN =============== */
