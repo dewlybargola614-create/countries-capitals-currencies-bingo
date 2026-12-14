@@ -89,8 +89,35 @@ const D={
    langs:[["English","英語"]],
    g:[["Hello","en_hi"],["Thank you","n6"],["Goodbye","n7"]],
    facts:[["美國有超過 4,000 萬人在家說西班牙語！", "More than 40 million people in the USA speak Spanish at home."], ["很多美國地名來自原住民的語言，例如「Chicago」和「Mississippi」。", "Many US place names come from Native American languages, like Chicago and Mississippi."], ["美國人打招呼常常不說「Hello」，而是說「Hi」或「Hey」！", "Americans often say \"Hi\" or \"Hey\" instead of \"Hello.\""]]},
+ france:{n:"France",zh:"法國",flag:"flag_france.png",alt:["france","法國"],
+   langs:[["French","法語"]],
+   g:[["Bonjour","bonjour"],["Merci","merci"],["Au revoir","n4"]],
+   facts:[["英文裡很多字來自法文，例如「restaurant」和「ballet」！", "Many English words come from French, like \"restaurant\" and \"ballet.\""], ["全世界有超過 3 億人說法語，很多住在非洲！", "More than 300 million people speak French, and many of them live in Africa."], ["法國人見面常常互親臉頰打招呼，叫做「la bise」。", "In France, people often greet each other with kisses on the cheeks. It's called \"la bise.\""], ["法文的「Merci」只有兩個音節，是最好學的「謝謝」之一！", "\"Merci\" has only two syllables. It's one of the easiest ways to say thank you."]]},
+ mongolia:{n:"Mongolia",zh:"蒙古",flag:"flag_mongolia.png",alt:["mongolia","蒙古"],
+   langs:[["Mongolian","蒙古語"]],
+   g:[["Sain baina uu",""],["Bayarlalaa",""],["Bayartai",""]],
+   facts:[["傳統的蒙古文是「由上往下」直著寫的！", "Traditional Mongolian script is written from top to bottom."], ["現在蒙古大多用和俄文一樣的字母（西里爾字母）來寫蒙古文。", "Today most Mongolians write with the Cyrillic alphabet, the same letters Russian uses."], ["「Sain baina uu」的意思其實是「你好嗎？」", "\"Sain baina uu\" really means \"Are you well?\""], ["蒙古的馬比人還多！", "Mongolia has more horses than people."]]},
+ poland:{n:"Poland",zh:"波蘭",flag:"flag_poland.png",alt:["poland","波蘭"],
+   langs:[["Polish","波蘭語"]],
+   g:[["Dzień dobry",""],["Dziękuję",""],["Do widzenia",""]],
+   facts:[["波蘭文有很多子音連在一起，像「szcz」，很難唸！", "Polish puts many consonants together, like \"szcz.\" It's hard to say!"], ["波蘭文用英文字母，但多了 ą、ę、ł、ż 這些特別的字母。", "Polish uses the English alphabet plus special letters like ą, ę, ł and ż."], ["「Dzień dobry」的意思是「美好的一天」。", "\"Dzień dobry\" means \"good day.\""], ["「Do widzenia」的意思是「直到再見面」。", "\"Do widzenia\" means \"until we see each other again.\""]]},
+ singapore:{n:"Singapore",zh:"新加坡",flag:"flag_singapore.png",alt:["singapore","新加坡","星加坡"],
+   langs:[["English","英語"],["Mandarin","華語"]],
+   g:[["Hello","en_hi"],["Thank you","n6"],["Goodbye","n7"]],
+   facts:[["新加坡有四種官方語言：英語、華語、馬來語和淡米爾語！", "Singapore has four official languages: English, Mandarin, Malay and Tamil."], ["新加坡的國歌是用馬來語唱的。", "Singapore's national anthem is sung in Malay."], ["新加坡人說的英語叫「Singlish」，句尾常常加「lah」！", "Singapore English is called \"Singlish.\" People often add \"lah\" at the end of sentences."], ["新加坡的華語寫的是簡體字，和台灣的繁體字不一樣。", "Singapore writes Chinese in simplified characters, not traditional characters like Taiwan."]]},
+ uae:{n:"UAE",zh:"阿拉伯聯合大公國",flag:"flag_uae.png",alt:["uae","united arab emirates","dubai","阿聯","阿拉伯聯合大公國","阿聯酋","杜拜"],
+   langs:[["Arabic","阿拉伯語"]],
+   g:[["Marhaba",""],["Shukran",""],["Ma'a as-salama",""]],
+   facts:[["阿拉伯文是從右往左寫的！", "Arabic is written from right to left."], ["阿聯大部分的人來自其他國家，所以英語也很常用。", "Most people living in the UAE come from other countries, so English is used a lot too."], ["阿拉伯文有 28 個字母，而且字母會連在一起寫。", "Arabic has 28 letters, and the letters are joined together when you write."], ["我們用的數字 0–9 叫「阿拉伯數字」，但它們最早其實來自印度！", "The numbers 0–9 are called \"Arabic numerals,\" but they first came from India."]]},
+ india:{n:"India",zh:"印度",flag:"flag_india.png",alt:["india","印度"],
+   langs:[["Hindi","印地語"],["English","英語"]],
+   g:[["Namaste",""],["Dhanyavaad",""],["Phir milenge",""]],
+   facts:[["印度的憲法承認 22 種語言！", "India's constitution recognizes 22 languages."], ["印度的鈔票上印了超過 15 種語言！", "Indian banknotes are printed in more than 15 languages."], ["英文的「shampoo」和「jungle」都是從印度的語言來的！", "The English words \"shampoo\" and \"jungle\" come from Indian languages."], ["說「Namaste」的時候，人們常常雙手合十。", "When people say \"Namaste,\" they often press their hands together."]]},
 };
+const SETS={"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india"],"104":["japan","korea","china","canada","swiss","usa"]};
+const CLS=new URLSearchParams(location.search).get("c");
 const KEYS=Object.keys(D);
+const CHIPS=SETS[CLS]||SETS["104"];
 const grid=document.getElementById("grid");
 let player=new Audio();
 function play(f){ if(!f) return; player.pause(); player=new Audio(A+f+".mp3"); player.play().catch(()=>{}); }
@@ -110,7 +137,7 @@ function searchView(p,i){
   p.innerHTML=`<div class="num">${i+1}</div><div class="search">
     <div class="q">Type your country<span>輸入你的國家</span></div>
     <input type="text" placeholder="e.g. Japan / 日本" autocomplete="off">
-    <div class="chips">${KEYS.map(k=>`<div class="chip" data-k="${k}"><img src="${A+D[k].flag}">${D[k].n}</div>`).join("")}</div></div>`;
+    <div class="chips">${CHIPS.map(k=>`<div class="chip" data-k="${k}"><img src="${A+D[k].flag}">${D[k].n}</div>`).join("")}</div></div>`;
   const inp=p.querySelector("input");
   inp.onkeydown=e=>{ if(e.key==="Enter"){ const k=find(inp.value); if(k) infoView(p,i,k); else { inp.style.borderColor="#d83a3a"; setTimeout(()=>inp.style.borderColor="",600);} } };
   inp.oninput=()=>{ const k=find(inp.value); p.querySelectorAll(".chip").forEach(c=>c.style.display=(!inp.value.trim()||c.dataset.k===k||D[c.dataset.k].alt.some(a=>a.includes(inp.value.trim().toLowerCase())))?"flex":"none"); };
