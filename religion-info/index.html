@@ -19,7 +19,7 @@ body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-sele
 #top h1{font-family:var(--head);font-weight:700;font-size:38px;color:#1B6A8A}
 #top h1 span{font-family:var(--zh);font-size:26px;color:#8a8a8a;font-weight:500;margin-left:14px}
 #top button{font-family:var(--head);font-size:24px;border:none;border-radius:99px;padding:10px 22px;background:#fff;color:var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.12);cursor:pointer}
-#grid{flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:16px;min-height:0}
+#grid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:16px;min-height:0}
 .panel{background:#fff;border-radius:22px;box-shadow:0 4px 14px rgba(30,50,90,.12);padding:12px 20px 14px;display:flex;flex-direction:column;min-height:0;position:relative;border:3px solid transparent}
 .panel .num{position:absolute;top:12px;left:16px;font-family:var(--head);font-weight:700;font-size:22px;color:#b8c0d8}
 /* search state */
@@ -69,6 +69,14 @@ body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-sele
 .fact b{font-size:24px}
 .fact small{font-size:23px;line-height:1.25;margin-top:2px}
 .sentence .r{color:var(--pink);font-weight:700;font-style:italic}
+
+/* layout v3 */
+.rel{background:#F4F6FB}
+.sentence{background:#E6F0FF;border:2px solid #BCD2F7;border-radius:16px;padding:8px 14px;font-size:32px;text-align:center;white-space:nowrap;overflow:hidden}
+.fact{flex:1;min-height:0;margin-top:0;display:flex;flex-direction:column;justify-content:center;padding:8px 20px;overflow:hidden}
+.fact .zt{display:block;font-family:var(--zh);font-weight:500;line-height:1.3}
+.fact b{font-size:24px;margin-bottom:4px}
+.fact small{line-height:1.25;margin-top:6px}
 </style>
 </head>
 <body>
@@ -122,7 +130,11 @@ function pickFact(p,k,cur){ const n=D[k].facts.length;
   for(let t=0;t<n;t++){ const i=(start+t)%n; if(!used.includes(i)){ if(cur===undefined) nextIdx[k]=i+1; return i; } }
   return start%n; }
 function showFact(p){ const [z,e]=D[p.dataset.k].facts[+p.dataset.f];
-  p.querySelector(".fact").innerHTML=`<b>🏠 Daily Life 宗教與生活</b>${z}<small>${e}</small>`; }
+  const f=p.querySelector(".fact");
+  f.innerHTML=`<b>🏠 Daily Life 宗教與生活</b><span class="zt">${z}</span><small>${e}</small>`;
+  const zt=f.querySelector(".zt"), sm=f.querySelector("small");
+  for(let sz=42; sz>=26; sz-=2){ zt.style.fontSize=sz+"px"; sm.style.fontSize=Math.round(sz*0.7)+"px";
+    if(f.scrollHeight<=f.clientHeight+1) break; } }
 function searchView(p,i){
   delete p.dataset.k; delete p.dataset.f;
   p.style.borderColor="transparent";
@@ -144,6 +156,7 @@ function infoView(p,i,k){
     <div class="lbl">Major religion(s)<span>主要宗教・符號</span></div><div class="rels">${RL}</div>
     <div class="sentence">Some people in <span class="c">${c.s||c.n}</span> follow <span class="r">${rn}</span>.</div>
     <div class="fact"></div></div>`;
+  const se=p.querySelector('.sentence'); for(let sz=32; sz>=22; sz--){ se.style.fontSize=sz+'px'; if(se.scrollWidth<=se.clientWidth) break; }
   p.dataset.k=k; p.dataset.f=pickFact(p,k); showFact(p);
   p.querySelector(".fact").onclick=()=>{ p.dataset.f=pickFact(p,k,+p.dataset.f); showFact(p); };
   p.querySelector(".x").onclick=()=>searchView(p,i);
