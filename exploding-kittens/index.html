@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploding Kittens · Religions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --head:"Fredoka","Comic Sans MS",sans-serif;
+  --body:"Nunito","Comic Sans MS",sans-serif;
+  --zh:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+  --ink:#1f2a44; --soft:#7b8497; --navy:#1d4f91; --pink:#d6336c; --line:#dfe5f0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#f6f8fc}
+body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-select:none}
+button{font-family:var(--head);cursor:pointer;border:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1920px;height:1080px;position:relative;flex:none;transform-origin:center center;
+  background:#fbfcff;background-image:linear-gradient(#e9eef7 1px,transparent 1px),linear-gradient(90deg,#e9eef7 1px,transparent 1px);background-size:48px 48px}
+.zh{font-family:var(--zh);color:var(--soft);font-weight:500}
+
+/* header */
+#hdr{position:absolute;left:36px;right:36px;top:24px;height:120px;display:grid;grid-template-columns:470px 1fr 400px;align-items:center}
+#title{white-space:nowrap;font-family:var(--head);font-weight:700;font-size:50px;color:var(--pink);line-height:1}
+#title small{display:block;font-family:var(--zh);font-size:26px;color:var(--soft);margin-top:6px;font-weight:500}
+#pattern{white-space:nowrap;justify-self:center;display:flex;align-items:flex-start;gap:16px;background:#fff;border:3px solid var(--line);border-radius:28px;padding:14px 34px 10px;font-family:var(--head);font-weight:500;font-size:40px;line-height:1;box-shadow:0 4px 0 #e3e8f2}
+#pattern .b{display:flex;flex-direction:column;align-items:center}
+#pattern .b .w{color:var(--navy);font-style:italic;font-weight:600}
+#pattern .b.r .w{color:var(--pink)}
+#pattern .b .h{font-family:var(--zh);font-size:24px;color:var(--soft);margin-top:6px;font-style:normal}
+#tools{justify-self:end;display:flex;gap:14px}
+.tb{white-space:nowrap;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 18px;font-size:25px;font-weight:600;color:var(--ink);box-shadow:0 4px 0 #e3e8f2}
+.tb:active{transform:translateY(3px);box-shadow:none}
+
+/* teams */
+#teams{position:absolute;left:36px;top:170px;width:470px;bottom:36px;display:flex;flex-direction:column;gap:14px}
+.boxT{font-family:var(--head);font-weight:600;font-size:28px;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}
+.boxT .zh{font-size:22px}
+.team{background:#fff;border:3px solid var(--line);border-radius:24px;padding:14px 20px;display:grid;grid-template-columns:22px 1fr auto;gap:14px;align-items:center;cursor:pointer;transition:transform .15s,border-color .15s;box-shadow:0 4px 0 #e3e8f2}
+.team.on{border-color:var(--c);transform:translateX(10px);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent),0 4px 0 #e3e8f2}
+.team .dot{width:22px;height:22px;border-radius:50%;background:var(--c)}
+.team .nm{font-family:var(--head);font-weight:600;font-size:34px;color:var(--c);line-height:1.1}
+.team .items{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.chipI{font-size:21px;font-weight:800;background:#f1f4fa;border-radius:99px;padding:3px 12px;color:var(--ink)}
+.chipI.a{background:#ffe3e3;color:#c92a2a}
+.team .pts{font-family:var(--head);font-weight:700;font-size:54px;color:var(--ink);min-width:70px;text-align:right}
+.team .pts.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.4);color:#2f9e44}}
+.team .pts.drop{animation:drop .8s}
+@keyframes drop{30%{transform:scale(1.4);color:#e03131}}
+#hint{font-size:21px;color:var(--soft);text-align:center;margin-top:2px}
+
+/* centre pile */
+#centre{position:absolute;left:560px;right:560px;top:170px;bottom:36px;display:flex;flex-direction:column;align-items:center}
+#turnLbl{font-family:var(--head);font-weight:700;font-size:52px;text-align:center;line-height:1.1;height:64px}
+#turnSub{font-family:var(--zh);font-size:28px;color:var(--soft);height:40px;margin-top:6px}
+#pile{position:relative;width:440px;height:600px;margin-top:22px;cursor:pointer}
+.back{position:absolute;inset:0;border-radius:34px;background:#2b2d6e;border:10px solid #fff;box-shadow:0 10px 0 #c9cfe0,0 16px 30px rgba(30,40,80,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.back::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#ff6b6b55 0 12%,transparent 13%),radial-gradient(circle at 75% 70%,#ffd43b44 0 15%,transparent 16%),radial-gradient(circle at 20% 80%,#4dabf744 0 10%,transparent 11%)}
+.back .bk{font-size:150px;position:relative}
+.back .bt{font-family:var(--head);font-weight:700;color:#fff;font-size:44px;position:relative;margin-top:10px;letter-spacing:.03em}
+.back .bz{font-family:var(--zh);color:#c5c8ff;font-size:28px;position:relative;margin-top:4px}
+#pile .b2{transform:translate(14px,14px) rotate(3deg);filter:brightness(.92)}
+#pile .b3{transform:translate(26px,26px) rotate(6deg);filter:brightness(.85)}
+#pile:active .b1{transform:translateY(6px)}
+#pile.empty{opacity:.35;pointer-events:none}
+#pileInfo{display:flex;gap:18px;margin-top:46px}
+.pi{background:#fff;border:3px solid var(--line);border-radius:99px;padding:10px 26px;font-family:var(--head);font-size:30px;font-weight:600;box-shadow:0 4px 0 #e3e8f2}
+.pi.k{color:#c92a2a}
+#skipBtn{margin-top:18px;background:#7048e8;color:#fff;border-radius:20px;padding:14px 30px;font-size:32px;font-weight:600;display:none;box-shadow:0 5px 0 #4c2fb3}
+
+/* word bank */
+#bank{position:absolute;right:36px;top:170px;width:470px;bottom:36px;display:flex;flex-direction:column;gap:14px}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 #e3e8f2}
+.tile img{width:120px;height:120px;object-fit:contain}
+.tile .en{font-family:var(--head);font-weight:600;font-size:31px;line-height:1.1;margin-top:4px}
+.tile .zh{font-size:22px;margin-top:2px}
+#credit{position:absolute;right:20px;bottom:6px;font-size:13px;color:#a6adbd}
+
+/* overlay */
+#ov{position:absolute;inset:0;background:rgba(25,30,60,.55);display:none;align-items:center;justify-content:center;z-index:20}
+#ov.show{display:flex}
+#card{width:1340px;background:#fff;border-radius:40px;padding:34px 44px 34px;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.6) rotateY(80deg);opacity:0}100%{transform:none;opacity:1}}
+.cTop{display:flex;align-items:center;gap:22px}
+.cTop img{height:84px;border:3px solid var(--line);border-radius:10px}
+.cTop .cn{font-family:var(--head);font-weight:700;font-size:62px;color:var(--navy);line-height:1}
+.cTop .czh{font-family:var(--zh);font-size:32px;color:var(--soft);margin-left:4px}
+.cTop .who{margin-left:auto;font-family:var(--head);font-weight:700;font-size:34px;color:#fff;background:var(--c);border-radius:99px;padding:8px 26px}
+.badges{position:absolute;right:44px;top:-34px;display:flex;gap:12px}
+.bdg{font-family:var(--head);font-weight:700;font-size:34px;border-radius:99px;padding:8px 24px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.bdg.p{background:#2f9e44}
+.bdg.pw{background:#7048e8}
+.photo{margin-top:20px;height:470px;border-radius:24px;overflow:hidden;border:4px solid var(--navy);background:#eef1f7}
+.photo img{width:100%;height:100%;object-fit:cover}
+.sent{margin-top:22px;background:#eef4ff;border:3px solid #c9dafb;border-radius:26px;padding:18px 30px;font-family:"Comic Sans MS","Comic Relief",var(--head);font-size:50px;display:flex;align-items:baseline;gap:16px;justify-content:center;flex-wrap:wrap}
+.sent .c{color:var(--navy);font-weight:700;font-style:italic}
+.blank{min-width:420px;border-bottom:5px solid var(--navy);text-align:center;height:66px;display:inline-flex;align-items:flex-end;justify-content:center}
+.ans{background:#ffeb00;color:#fff;font-weight:700;padding:0 16px;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;animation:pop2 .35s}
+@keyframes pop2{0%{transform:scale(.4)}100%{transform:none}}
+.acts{display:flex;justify-content:center;gap:22px;margin-top:26px;flex-wrap:wrap;min-height:86px}
+.ab{font-size:36px;font-weight:600;border-radius:22px;padding:16px 40px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.ab:active{transform:translateY(4px);box-shadow:none}
+.ab.ok{background:#2f9e44}.ab.no{background:#e03131}.ab.gr{background:#868e96}.ab.bl{background:#1c7ed6}.ab.pu{background:#7048e8}.ab.or{background:#f76707}
+.ab.tm{background:var(--c)}
+.msg{text-align:center;font-family:var(--head);font-weight:600;font-size:38px;margin-top:20px;min-height:46px}
+.msg .zh{font-size:26px;display:block;margin-top:4px}
+
+/* kitten */
+#card.kit{background:#2b0f12;color:#fff;text-align:center}
+.kitArt{width:420px;height:420px;margin:0 auto}
+.kitArt.shake{animation:shake .5s infinite}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.kitT{font-family:var(--head);font-weight:700;font-size:80px;color:#ff6b6b;line-height:1}
+.kitZ{font-family:var(--zh);font-size:34px;color:#ffc9c9;margin-top:8px}
+#boom{position:absolute;inset:0;pointer-events:none;z-index:30;display:none;background:radial-gradient(circle,#fff 0%,#ffd43b 25%,#ff6b6b 50%,transparent 70%);animation:boom .9s forwards}
+@keyframes boom{0%{opacity:1;transform:scale(.2)}60%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+
+/* future */
+.fut{display:flex;gap:30px;justify-content:center;margin-top:20px}
+.fc{width:230px;height:300px;border-radius:24px;border:5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--head);font-size:30px;font-weight:600;gap:12px;background:#f8f9fc}
+.fc img{width:150px;border:2px solid var(--line);border-radius:8px}
+.fc.k{background:#2b0f12;color:#ff6b6b;border-color:#c92a2a}
+.fc .n{font-size:24px;color:var(--soft)}
+
+/* setup + end */
+#setup,#end{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(246,248,252,.96)}
+.panel{background:#fff;border:3px solid var(--line);border-radius:40px;padding:48px 70px;text-align:center;box-shadow:0 10px 0 #e3e8f2;max-width:1500px}
+.panel h1{font-family:var(--head);font-weight:700;font-size:84px;color:var(--pink);line-height:1}
+.panel h2{font-family:var(--zh);font-size:36px;color:var(--soft);margin-top:10px;font-weight:500}
+.row{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:34px}
+.lbl{font-family:var(--head);font-size:36px;font-weight:600}
+.nb{width:90px;height:90px;border-radius:22px;font-size:44px;font-weight:700;background:#f1f4fa;color:var(--ink)}
+.nb.on{background:var(--pink);color:#fff}
+.go{margin-top:40px;background:var(--pink);color:#fff;border-radius:26px;font-size:46px;font-weight:700;padding:20px 70px;box-shadow:0 7px 0 #a61e4d}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;text-align:left}
+.rule{background:#f8f9fc;border-radius:22px;padding:18px 22px;font-size:26px;font-weight:700;line-height:1.3}
+.rule b{font-family:var(--head);font-size:30px;display:block;margin-bottom:4px}
+.rule .zh{display:block;font-size:22px;margin-top:4px}
+.rank{display:flex;flex-direction:column;gap:14px;margin-top:30px}
+.rk{display:grid;grid-template-columns:80px 1fr 120px;align-items:center;font-family:var(--head);font-size:44px;font-weight:600;background:#f8f9fc;border-radius:20px;padding:12px 30px;color:var(--c)}
+.rk .p{color:var(--ink);text-align:right}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+  <div id="hdr">
+    <div id="title">Exploding Kittens 💥<small>爆炸貓・宗教版</small></div>
+    <div id="pattern">
+      <span>Some people in</span>
+      <span class="b"><span class="w">( country )</span></span>
+      <span class="b"><span>follow</span><span class="h">信仰</span></span>
+      <span class="b r"><span class="w">( religion )</span><span class="h">宗教</span></span><span>.</span>
+    </div>
+    <div id="tools">
+      <button class="tb" id="fsBtn">⛶ Full screen</button>
+      <button class="tb" id="newBtn">↺ New game</button>
+    </div>
+  </div>
+
+  <div id="teams">
+    <div class="boxT"><span>Teams</span><span class="zh">點隊伍可換人</span></div>
+    <div id="teamList"></div>
+    <div id="hint">Tap a team to make it their turn.</div>
+  </div>
+
+  <div id="centre">
+    <div id="turnLbl"></div>
+    <div id="turnSub"></div>
+    <div id="pile">
+      <div class="back b3"></div><div class="back b2"></div>
+      <div class="back b1"><div class="bk">🐱</div><div class="bt">TAP TO DRAW</div><div class="bz">抽一張牌</div></div>
+    </div>
+    <div id="pileInfo"><span class="pi" id="leftN"></span><span class="pi k" id="kitN"></span></div>
+    <button id="skipBtn">⏭ Use Skip</button>
+  </div>
+
+  <div id="bank">
+    <div class="boxT"><span>Religions</span><span class="zh">宗教</span></div>
+    <div id="tiles"></div>
+  </div>
+  <div id="credit">Taipei Grand Mosque photo: Yuwei*, CC BY-NC-SA 2.0</div>
+
+  <div id="ov"><div id="card"></div></div>
+  <div id="boom"></div>
+
+  <div id="setup">
+    <div class="panel">
+      <h1>Exploding Kittens 💥🐱</h1>
+      <h2>爆炸貓・宗教版</h2>
+      <div class="row"><span class="lbl">Teams</span><span id="nbs"></span></div>
+      <div class="rules">
+        <div class="rule"><b>🃏 Draw a card</b>Look at the photo. Say the whole sentence.<span class="zh">看照片，說出完整句子。</span></div>
+        <div class="rule"><b>✗ Wrong?</b>Another team can steal the card!<span class="zh">答錯了？其他隊伍可以搶答！</span></div>
+        <div class="rule"><b>💣 Exploding Kitten!</b>Use a 🛡 Defuse to stay safe.<span class="zh">用拆彈卡保護自己！</span></div>
+      </div>
+      <button class="go" id="startBtn">Start ▶</button>
+    </div>
+  </div>
+
+  <div id="end" style="display:none">
+    <div class="panel">
+      <h1>Game Over! 🎉</h1>
+      <div class="rank" id="rank"></div>
+      <button class="go" id="againBtn">Play again ↺</button>
+    </div>
+  </div>
+
+</div></div>
+
+<script>
+const IMG='img/';
+const C={
+  japan:{en:'Japan',zh:'日本',flag:'f_japan.png'},
+  india:{en:'India',zh:'印度',flag:'f_india.png'},
+  indonesia:{en:'Indonesia',zh:'印尼',flag:'f_indonesia.png'},
+  thailand:{en:'Thailand',zh:'泰國',flag:'f_thailand.png'},
+  korea:{en:'South Korea',zh:'韓國',flag:'f_korea.png'},
+  usa:{en:'the USA',zh:'美國',flag:'f_usa.png',title:'USA'},
+  taiwan:{en:'Taiwan',zh:'台灣',flag:'f_taiwan.png'},
+  philippines:{en:'the Philippines',zh:'菲律賓',flag:'f_philippines.png',title:'Philippines'}
+};
+const R={
+  buddhism:['Buddhism','佛教'],taoism:['Taoism','道教'],shinto:['Shinto','神道教'],
+  christianity:['Christianity','基督宗教'],islam:['Islam','伊斯蘭教'],hinduism:['Hinduism','印度教']
+};
+const CARDS=[
+  ['japan','jp1','shinto'],['japan','jp2','buddhism'],
+  ['india','in1','hinduism'],['india','in2','hinduism'],['india','in3','hinduism'],
+  ['indonesia','id1','islam'],['indonesia','id2','islam'],
+  ['thailand','th1','buddhism'],
+  ['korea','kr1','buddhism'],['korea','kr2','christianity'],
+  ['usa','us1','christianity'],['usa','us2','christianity'],
+  ['taiwan','tw1','taoism'],['taiwan','tw2','taoism'],['taiwan','tw3','taoism'],['taiwan','tw4','islam'],
+  ['taiwan','tw5','christianity'],['taiwan','tw6','buddhism'],['taiwan','tw7','buddhism'],
+  ['philippines','ph1','christianity'],['philippines','ph2','christianity'],['philippines','ph3','christianity']
+];
+const POW={
+  defuse:{icon:'🛡',en:'Defuse',zh:'拆彈卡：爆炸貓來了也不怕！',txt:'You get a Defuse!'},
+  future:{icon:'🔮',en:'See the Future',zh:'偷看接下來的三張牌',txt:'Peek at the next 3 cards!'},
+  skip:{icon:'⏭',en:'Skip',zh:'下次可以不用抽牌',txt:'You get a Skip! Use it on a later turn.'},
+  attack:{icon:'⚔',en:'Attack',zh:'下一隊要抽兩張牌！',txt:'The next team must draw 2 cards!'},
+  steal:{icon:'🤏',en:'Steal 2',zh:'從一隊偷走 2 分',txt:'Steal 2 points from a team!'}
+};
+const COLORS=['#d6336c','#1c7ed6','#2f9e44','#f76707','#7048e8','#0c8599'];
+const KITTEN_LOSS=3;
+
+let G=null, nTeams=4, view=null;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- sound ---------- */
+let AC;
+function tone(f,d,type='sine',v=.18,when=0,slide){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function noise(d,v=.5){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start()}catch(e){}}
+const SFX={
+  flip:()=>tone(500,.12,'triangle',.15,0,900),
+  ok:()=>{tone(660,.15,'sine',.2);tone(880,.2,'sine',.2,.12);tone(1320,.3,'sine',.15,.24)},
+  no:()=>{tone(220,.25,'square',.08);tone(160,.35,'square',.08,.2)},
+  boom:()=>{noise(1.4,.8);tone(90,1,'sawtooth',.25,0,30)},
+  fuse:()=>{for(let i=0;i<6;i++)tone(1200+Math.random()*600,.05,'square',.05,i*.09)},
+  defuse:()=>{tone(400,.1,'triangle',.2);tone(600,.1,'triangle',.2,.1);tone(800,.25,'triangle',.2,.2)},
+  pow:()=>{tone(523,.12,'triangle',.18);tone(784,.12,'triangle',.18,.1);tone(1047,.25,'triangle',.18,.2)}
+};
+
+/* ---------- setup ---------- */
+function buildSetup(){
+  $('nbs').innerHTML=[3,4,5,6].map(n=>`<button class="nb ${n===nTeams?'on':''}" data-n="${n}">${n}</button>`).join(' ');
+  $('nbs').querySelectorAll('.nb').forEach(b=>b.onclick=()=>{nTeams=+b.dataset.n;buildSetup()});
+}
+function newGame(){
+  const teams=Array.from({length:nTeams},(_,i)=>({name:'Team '+(i+1),c:COLORS[i],pts:0,defuse:1,skip:0}));
+  // powers: 2 defuse, 3 future, 3 skip, 3 attack, 3 steal, rest none
+  const pw=shuffle(['defuse','defuse','future','future','future','skip','skip','skip','attack','attack','attack','steal','steal','steal']);
+  const ptsPool=shuffle([2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,1,1,4,4,2,3,2]);
+  let cards=shuffle(CARDS.map((c,i)=>({t:'q',country:c[0],img:c[1],rel:c[2],pts:ptsPool[i%ptsPool.length],pow:null})));
+  cards.forEach((c,i)=>{if(i<pw.length)c.pow=pw[i]});
+  cards=shuffle(cards);
+  const kits=Math.max(2,nTeams-1);
+  // keep kittens out of the first 3 cards so the game doesn't start with a boom
+  const top=cards.slice(0,3), rest=cards.slice(3);
+  for(let k=0;k<kits;k++)rest.push({t:'k'});
+  G={teams,pile:top.concat(shuffle(rest)),turn:0,toDraw:1,log:[]};
+  $('setup').style.display='none';$('end').style.display='none';
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const t=G.teams;
+  $('teamList').innerHTML=t.map((x,i)=>`<div class="team ${i===G.turn?'on':''}" data-i="${i}" style="--c:${x.c};margin-bottom:14px">
+    <span class="dot"></span>
+    <div><div class="nm">${x.name}</div><div class="items">${x.defuse?`<span class="chipI">🛡 Defuse ×${x.defuse}</span>`:''}${x.skip?`<span class="chipI">⏭ Skip ×${x.skip}</span>`:''}${i===G.turn&&G.toDraw>1?`<span class="chipI a">⚔ Draw ${G.toDraw}</span>`:''}</div></div>
+    <div class="pts" id="pts${i}">${x.pts}</div></div>`).join('');
+  $('teamList').querySelectorAll('.team').forEach(el=>el.onclick=()=>{if($('ov').classList.contains('show'))return;G.turn=+el.dataset.i;G.toDraw=1;render()});
+  const cur=t[G.turn];
+  $('turnLbl').innerHTML=`<span style="color:${cur.c}">${cur.name}</span>, draw a card!`;
+  $('turnSub').textContent=G.toDraw>1?`要抽 ${G.toDraw} 張牌！`:'抽一張牌，說出完整句子';
+  const left=G.pile.length, k=G.pile.filter(c=>c.t==='k').length;
+  $('leftN').textContent=`🃏 ${left} cards left`;
+  $('kitN').textContent=`💣 ${k} kitten${k===1?'':'s'} inside`;
+  $('pile').classList.toggle('empty',left===0);
+  $('skipBtn').style.display=cur.skip>0&&left>0?'inline-block':'none';
+}
+function bump(i,cls){const el=$('pts'+i);if(!el)return;el.classList.remove('bump','drop');void el.offsetWidth;el.classList.add(cls)}
+
+/* ---------- turn flow ---------- */
+function nextTurn(){
+  G.toDraw--;
+  if(G.toDraw<=0){G.turn=(G.turn+1)%G.teams.length;G.toDraw=G.pendingAttack?2:1;G.pendingAttack=false}
+  closeOv();
+  if(G.pile.filter(c=>c.t==='q').length===0)return endGame();
+  render();
+}
+function useSkip(){
+  const cur=G.teams[G.turn]; if(!cur.skip)return;
+  cur.skip--; SFX.pow();
+  G.toDraw=1; nextTurn();
+}
+function draw(){
+  if(!G.pile.length)return;
+  SFX.flip();
+  const c=G.pile.shift();
+  render();
+  if(c.t==='k')showKitten(c); else showQ(c,G.turn);
+}
+
+/* ---------- overlay ---------- */
+function openOv(html,cls=''){const card=$('card');card.className=cls;card.innerHTML=html;$('ov').classList.add('show');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+function closeOv(){$('ov').classList.remove('show')}
+
+function qHeader(c,team){
+  const k=C[c.country];
+  return `<div class="badges"><span class="bdg p">+${c.pts}</span>${c.pow?`<span class="bdg pw">${POW[c.pow].icon} ${POW[c.pow].en}</span>`:''}</div>
+  <div class="cTop"><img src="${IMG+k.flag}"><span class="cn">${k.title||k.en}</span><span class="czh">${k.zh}</span>
+  <span class="who" id="who" style="--c:${team.c}">${team.name}</span></div>
+  <div class="photo"><img src="${IMG+c.img}.jpg"></div>`;
+}
+function sentence(c,show){
+  const k=C[c.country];
+  return `<div class="sent"><span>Some people in</span><span class="c">${k.en}</span><span>follow</span>
+   <span class="blank">${show?`<span class="ans">${R[c.rel][0]}</span>`:''}</span><span>.</span></div>`;
+}
+function showQ(c,ti,stealer){
+  view={c,owner:ti,answerer:stealer??ti};
+  const team=G.teams[view.answerer];
+  openOv(qHeader(c,team)+sentence(c,false)+
+    `<div class="acts" id="acts">
+      <button class="ab ok" onclick="judge(true)">✓ Correct</button>
+      <button class="ab no" onclick="judge(false)">✗ Wrong</button>
+    </div><div class="msg" id="msg"></div>`);
+}
+function judge(ok){
+  const {c}=view;
+  if(ok){
+    SFX.ok();
+    const t=G.teams[view.answerer]; t.pts+=c.pts;
+    reveal(); render(); bump(view.answerer,'bump');
+    if(c.pow) setTimeout(()=>applyPow(c.pow,view.answerer),500);
+    else $('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`;
+    $('msg').innerHTML=`<span style="color:${t.c}">${t.name}</span> +${c.pts}!`;
+  }else{
+    SFX.no();
+    if(view.answerer===view.owner){
+      // offer steal
+      $('msg').innerHTML=`Another team can steal! Who wants to try?<span class="zh">其他隊伍可以搶答！</span>`;
+      $('acts').innerHTML=G.teams.map((t,i)=>i===view.owner?'':`<button class="ab tm" style="--c:${t.c}" onclick="steal(${i})">${t.name}</button>`).join('')+
+        `<button class="ab gr" onclick="noSteal()">No one</button>`;
+    }else noSteal();
+  }
+}
+function steal(i){
+  view.answerer=i;
+  const t=G.teams[i]; const w=$('who'); w.textContent=t.name; w.style.setProperty('--c',t.c);
+  $('msg').innerHTML=`<span style="color:${t.c}">${t.name}</span>, say the sentence!`;
+  $('acts').innerHTML=`<button class="ab ok" onclick="judge(true)">✓ Correct</button><button class="ab no" onclick="judge(false)">✗ Wrong</button>`;
+}
+function noSteal(){
+  reveal();
+  $('msg').innerHTML=`Listen and repeat! 🗣️<span class="zh">跟著說一次！</span>`;
+  $('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`;
+}
+function reveal(){const b=document.querySelector('.sent .blank');if(b&&!b.innerHTML)b.innerHTML=`<span class="ans">${R[view.c.rel][0]}</span>`}
+
+/* ---------- powers ---------- */
+function applyPow(p,ti){
+  const t=G.teams[ti], P=POW[p]; SFX.pow();
+  const head=`<span style="color:#7048e8">${P.icon} ${P.en}!</span> ${P.txt}<span class="zh">${P.zh}</span>`;
+  if(p==='defuse'){t.defuse++;render();$('msg').innerHTML=head;$('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`}
+  else if(p==='skip'){t.skip++;render();$('msg').innerHTML=head;$('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`}
+  else if(p==='attack'){G.pendingAttack=true;$('msg').innerHTML=head;$('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`}
+  else if(p==='steal'){
+    $('msg').innerHTML=head;
+    $('acts').innerHTML=G.teams.map((x,i)=>i===ti?'':`<button class="ab tm" style="--c:${x.c}" onclick="doSteal(${ti},${i})">${x.name} (${x.pts})</button>`).join('');
+  }
+  else if(p==='future'){
+    const nx=G.pile.slice(0,3);
+    openOv(`<div class="msg" style="margin-top:0;font-size:52px">🔮 See the Future<span class="zh">接下來的三張牌</span></div>
+      <div class="fut">${nx.map((c,i)=>c.t==='k'?`<div class="fc k"><div style="font-size:110px">💣</div>Kitten!<span class="n">#${i+1}</span></div>`
+        :`<div class="fc"><img src="${IMG+C[c.country].flag}">${C[c.country].title||C[c.country].en}<span class="n">#${i+1}</span></div>`).join('')||'<div class="msg">No cards left!</div>'}</div>
+      <div class="msg">Keep the order, or shuffle the pile?<span class="zh">要保持順序還是洗牌？</span></div>
+      <div class="acts"><button class="ab bl" onclick="nextTurn()">Keep ▶</button><button class="ab or" onclick="G.pile=shuffle(G.pile);SFX.flip();nextTurn()">🔀 Shuffle</button></div>`);
+  }
+}
+function doSteal(ti,from){
+  const a=Math.min(2,G.teams[from].pts);
+  G.teams[from].pts-=a;G.teams[ti].pts+=a;render();bump(ti,'bump');bump(from,'drop');SFX.ok();
+  $('msg').innerHTML=`<span style="color:${G.teams[ti].c}">${G.teams[ti].name}</span> took ${a} point${a===1?'':'s'} from <span style="color:${G.teams[from].c}">${G.teams[from].name}</span>!`;
+  $('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`;
+}
+
+/* ---------- kitten ---------- */
+const KIT=`<svg class="kitArt shake" id="kart" viewBox="0 0 200 200">
+ <path d="M128 40 q12 -22 30 -18" stroke="#c9a46b" stroke-width="5" fill="none"/>
+ <circle cx="160" cy="20" r="9" fill="#ffd43b"><animate attributeName="r" values="7;12;7" dur=".4s" repeatCount="indefinite"/></circle>
+ <circle cx="160" cy="20" r="4" fill="#fff"/>
+ <rect x="112" y="34" width="22" height="16" rx="4" fill="#555" transform="rotate(25 123 42)"/>
+ <polygon points="48,70 58,28 84,58" fill="#222"/><polygon points="152,70 142,28 116,58" fill="#222"/>
+ <polygon points="56,62 61,40 76,58" fill="#ff8fa3"/><polygon points="144,62 139,40 124,58" fill="#ff8fa3"/>
+ <circle cx="100" cy="112" r="70" fill="#222"/>
+ <circle cx="76" cy="105" r="15" fill="#fff"/><circle cx="124" cy="105" r="15" fill="#fff"/>
+ <circle cx="79" cy="108" r="7" fill="#111"/><circle cx="121" cy="108" r="7" fill="#111"/>
+ <path d="M60 86 l26 8 M140 86 l-26 8" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/>
+ <polygon points="94,126 106,126 100,133" fill="#ff8fa3"/>
+ <path d="M86 142 q14 10 28 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M48 128 h-26 M48 136 l-24 8 M152 128 h26 M152 136 l24 8" stroke="#888" stroke-width="3"/>
+</svg>`;
+function showKitten(c){
+  SFX.fuse();
+  const ti=G.turn,t=G.teams[ti];
+  openOv(`${KIT}<div class="kitT">EXPLODING KITTEN!</div><div class="kitZ">爆炸貓！</div>
+    <div class="msg" id="msg" style="color:#fff">${t.defuse?`<span style="color:${t.c}">${t.name}</span>, you have a Defuse! 🛡`:`<span style="color:${t.c}">${t.name}</span> has no Defuse…`}</div>
+    <div class="acts" id="acts">${t.defuse?`<button class="ab ok" onclick="defuse()">🛡 Use Defuse</button>`:`<button class="ab no" onclick="explode()">💥 BOOM!</button>`}</div>`,'kit');
+  view={kitten:c,ti};
+}
+function defuse(){
+  const t=G.teams[view.ti]; t.defuse--; SFX.defuse();
+  const pos=Math.floor(Math.random()*(G.pile.length+1)); G.pile.splice(pos,0,view.kitten);
+  document.getElementById('kart').classList.remove('shake');
+  $('msg').innerHTML=`Phew! Safe! The kitten went back into the pile… somewhere. 🤫<span class="zh" style="color:#ffc9c9">安全！爆炸貓被放回牌堆裡了…</span>`;
+  $('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`;
+  render();
+}
+function explode(){
+  const t=G.teams[view.ti]; const a=Math.min(KITTEN_LOSS,t.pts); t.pts-=a;
+  SFX.boom(); const b=$('boom'); b.style.display='block'; b.style.animation='none'; void b.offsetWidth; b.style.animation=''; setTimeout(()=>b.style.display='none',900);
+  document.getElementById('kart').classList.remove('shake');
+  $('msg').innerHTML=`💥 BOOM! <span style="color:${t.c}">${t.name}</span> loses ${a} point${a===1?'':'s'}.<span class="zh" style="color:#ffc9c9">爆炸了！</span>`;
+  $('acts').innerHTML=`<button class="ab bl" onclick="nextTurn()">Next ▶</button>`;
+  render(); bump(view.ti,'drop');
+}
+
+/* ---------- end ---------- */
+function endGame(){
+  closeOv();
+  const r=[...G.teams].sort((a,b)=>b.pts-a.pts);
+  const medal=['🥇','🥈','🥉'];
+  $('rank').innerHTML=r.map((t,i)=>`<div class="rk" style="--c:${t.c}"><span>${medal[i]||''}</span><span>${t.name}</span><span class="p">${t.pts}</span></div>`).join('');
+  $('end').style.display='flex'; SFX.ok();
+}
+
+/* ---------- misc ---------- */
+$('tiles').innerHTML=Object.entries(R).map(([k,v])=>`<div class="tile"><img src="${IMG}t_${k}.png"><span class="en">${v[0]}</span><span class="zh">${v[1]}</span></div>`).join('');
+$('pile').onclick=draw;
+$('skipBtn').onclick=useSkip;
+$('startBtn').onclick=newGame;
+$('againBtn').onclick=()=>{$('end').style.display='none';$('setup').style.display='flex';buildSetup()};
+$('newBtn').onclick=()=>{if(confirmNew())$('setup').style.display='flex',buildSetup()};
+function confirmNew(){return !G||G.pile.length===0||window.__newOk||(window.__newOk=true,$('newBtn').textContent='Tap again to restart',setTimeout(()=>{window.__newOk=false;$('newBtn').textContent='↺ New game'},2500),false)}
+$('fsBtn').onclick=()=>{const d=document;if(!d.fullscreenElement&&!d.webkitFullscreenElement){(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement)}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}};
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+buildSetup();
+</script>
+</body>
+</html>
