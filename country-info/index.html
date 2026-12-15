@@ -113,8 +113,12 @@ const D={
    langs:[["Hindi","印地語"],["English","英語"]],
    g:[["Namaste","in_hi"],["Dhanyavaad","in_ty"],["Phir milenge","in_bye"]],
    facts:[["印度的憲法承認 22 種語言！", "India's constitution recognizes 22 languages."], ["印度的鈔票上印了超過 15 種語言！", "Indian banknotes are printed in more than 15 languages."], ["英文的「shampoo」和「jungle」都是從印度的語言來的！", "The English words \"shampoo\" and \"jungle\" come from Indian languages."], ["說「Namaste」的時候，人們常常雙手合十。", "When people say \"Namaste,\" they often press their hands together."]]},
+ iceland:{n:"Iceland",zh:"冰島",flag:"flag_iceland.png",alt:["iceland","冰島"],
+   langs:[["Icelandic","冰島語"]],
+   g:[["Halló",""],["Takk",""],["Bless",""]],
+   facts:[["冰島語和一千年前維京人說的話很像，冰島人現在還看得懂 800 年前寫的故事！", "Icelandic is close to the language of the Vikings. Icelanders can still read stories written 800 years ago."], ["冰島人很少借外語，喜歡自己造新字，例如「電腦」叫「tölva」，意思是「數字」加「女先知」。", "Icelanders make new words instead of borrowing them. \"Computer\" is \"tölva,\" from \"number\" + \"prophetess.\""], ["冰島人的姓是爸爸或媽媽的名字加上「-son」（兒子）或「-dóttir」（女兒）。", "Icelandic last names are a parent's name + \"-son\" (son) or \"-dóttir\" (daughter)."], ["冰島文有兩個英文沒有的字母：þ 和 ð。", "Icelandic has two letters English doesn't have: þ and ð."]]},
 };
-const SETS={"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india"],"104":["japan","korea","china","canada","swiss","usa"]};
+const SETS={"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"104":["japan","korea","china","canada","swiss","usa"]};
 const CLS=new URLSearchParams(location.search).get("c");
 const KEYS=Object.keys(D);
 const CHIPS=SETS[CLS]||SETS["104"];
