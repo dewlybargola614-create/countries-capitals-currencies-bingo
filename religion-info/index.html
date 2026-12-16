@@ -117,9 +117,10 @@ const D={
  singapore:{n:"Singapore",zh:"新加坡",flag:"flag_singapore.png",alt:["singapore","新加坡"],r:["buddhism","christianity"],
   facts:[["新加坡的國定假日有佛教、基督宗教、伊斯蘭教和印度教的節日！","Singapore's public holidays include Buddhist, Christian, Islamic and Hindu festivals!"],["在新加坡，同一條街上可能有廟、教堂和清真寺。","In Singapore, one street can have a temple, a church and a mosque."],["佛誕節（衛塞節）時，很多新加坡佛教徒會去寺廟祈福。","On Vesak Day (Buddha's Birthday), many Buddhists in Singapore pray at temples."]]},
 };
-const SETS={"104":["japan","korea","china","canada","swiss","usa","france","spain","thailand","india","malaysia","germany","italy","singapore"]};
+const SETS={"107":["japan","china","korea","malaysia","france","usa","canada","swiss","spain","thailand","india","germany","italy","singapore"],"104":["japan","korea","china","canada","swiss","usa","france","spain","thailand","india","malaysia","germany","italy","singapore"]};
 const KEYS=Object.keys(D);
-const CHIPS=SETS["104"];
+const CLS=new URLSearchParams(location.search).get("c");
+const CHIPS=SETS[CLS]||SETS["104"];
 const grid=document.getElementById("grid");
 function find(q){ q=q.trim().toLowerCase(); if(!q) return null;
   return KEYS.find(k=>D[k].alt.some(a=>a===q)) || KEYS.find(k=>D[k].alt.some(a=>a.startsWith(q)||a.includes(q))); }

@@ -117,8 +117,12 @@ const D={
    langs:[["Icelandic","冰島語"]],
    g:[["Halló",""],["Takk",""],["Bless",""]],
    facts:[["冰島語和一千年前維京人說的話很像，冰島人現在還看得懂 800 年前寫的故事！", "Icelandic is close to the language of the Vikings. Icelanders can still read stories written 800 years ago."], ["冰島人很少借外語，喜歡自己造新字，例如「電腦」叫「tölva」，意思是「數字」加「女先知」。", "Icelanders make new words instead of borrowing them. \"Computer\" is \"tölva,\" from \"number\" + \"prophetess.\""], ["冰島人的姓是爸爸或媽媽的名字加上「-son」（兒子）或「-dóttir」（女兒）。", "Icelandic last names are a parent's name + \"-son\" (son) or \"-dóttir\" (daughter)."], ["冰島文有兩個英文沒有的字母：þ 和 ð。", "Icelandic has two letters English doesn't have: þ and ð."]]},
+ malaysia:{n:"Malaysia",zh:"馬來西亞",flag:"flag_malaysia.png",alt:["malaysia","馬來西亞","大馬"],
+   langs:[["Malay","馬來語"]],
+   g:[["Apa khabar",""],["Terima kasih",""],["Selamat tinggal",""]],
+   facts:[["馬來西亞的官方語言是馬來語，但很多人也會說英語、華語和淡米爾語！", "Malaysia's official language is Malay, but many people also speak English, Mandarin and Tamil."], ["馬來文是用英文字母寫的！", "Malay is written with the English alphabet."], ["英文的「orangutan」（紅毛猩猩）來自馬來語，意思是「森林裡的人」！", "The English word \"orangutan\" comes from Malay. It means \"person of the forest.\""], ["「Apa khabar」的意思其實是「有什麼消息？」，是馬來西亞人常用的打招呼方式。", "\"Apa khabar\" really means \"What's the news?\" Malaysians use it to say hello."]]},
 };
-const SETS={"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"104":["japan","korea","china","canada","swiss","usa"]};
+const SETS={"107":["japan","china","korea","malaysia","france","usa"],"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"104":["japan","korea","china","canada","swiss","usa"]};
 const CLS=new URLSearchParams(location.search).get("c");
 const KEYS=Object.keys(D);
 const CHIPS=SETS[CLS]||SETS["104"];
