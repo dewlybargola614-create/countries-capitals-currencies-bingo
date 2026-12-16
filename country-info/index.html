@@ -121,8 +121,20 @@ const D={
    langs:[["Malay","馬來語"]],
    g:[["Apa khabar",""],["Terima kasih",""],["Selamat tinggal",""]],
    facts:[["馬來西亞的官方語言是馬來語，但很多人也會說英語、華語和淡米爾語！", "Malaysia's official language is Malay, but many people also speak English, Mandarin and Tamil."], ["馬來文是用英文字母寫的！", "Malay is written with the English alphabet."], ["英文的「orangutan」（紅毛猩猩）來自馬來語，意思是「森林裡的人」！", "The English word \"orangutan\" comes from Malay. It means \"person of the forest.\""], ["「Apa khabar」的意思其實是「有什麼消息？」，是馬來西亞人常用的打招呼方式。", "\"Apa khabar\" really means \"What's the news?\" Malaysians use it to say hello."]]},
+ germany:{n:"Germany",zh:"德國",flag:"flag_germany.png",alt:["germany","德國"],
+   langs:[["German","德語"]],
+   g:[["Hallo","de_hi"],["Danke",""],["Tschüss","n5"]],
+   facts:[["德文的名詞，第一個字母都要大寫！", "In German, every noun starts with a capital letter."], ["英文的「kindergarten」（幼稚園）來自德文，意思是「孩子的花園」！", "The English word \"kindergarten\" comes from German. It means \"children's garden.\""], ["德語不只在德國說，奧地利和瑞士的很多人也說德語。", "German isn't only spoken in Germany. Many people in Austria and Switzerland speak it too."], ["德文有一個特別的字母「ß」，唸起來像「ss」。", "German has a special letter, ß. It sounds like \"ss.\""]]},
+ italy:{n:"Italy",zh:"義大利",flag:"flag_italy.png",alt:["italy","義大利","意大利"],
+   langs:[["Italian","義大利語"]],
+   g:[["Ciao",""],["Grazie",""],["Arrivederci",""]],
+   facts:[["「Ciao」可以是「你好」，也可以是「再見」！", "\"Ciao\" can mean hello and goodbye."], ["很多音樂用語來自義大利文，例如「piano」（鋼琴）和「opera」（歌劇）！", "Many music words come from Italian, like \"piano\" and \"opera.\""], ["英文的「pizza」和「pasta」都是義大利文！", "The English words \"pizza\" and \"pasta\" are Italian."], ["義大利文的字大多用母音結尾，所以聽起來很像在唱歌。", "Most Italian words end in a vowel, so Italian sounds like singing."]]},
+ denmark:{n:"Denmark",zh:"丹麥",flag:"flag_denmark.png",alt:["denmark","丹麥"],
+   langs:[["Danish","丹麥語"]],
+   g:[["Hej",""],["Tak",""],["Farvel",""]],
+   facts:[["樂高（LEGO）來自丹麥！名字來自丹麥文「leg godt」，意思是「好好玩」。", "LEGO comes from Denmark. The name comes from the Danish \"leg godt,\" which means \"play well.\""], ["丹麥文有三個英文沒有的字母：æ、ø 和 å。", "Danish has three letters English doesn't have: æ, ø and å."], ["丹麥語和瑞典語、挪威語很像，三個國家的人常常聽得懂彼此！", "Danish is close to Swedish and Norwegian. People from the three countries can often understand each other."], ["「Hej」唸起來就像英文的「Hi」！", "\"Hej\" sounds just like the English \"Hi.\""]]},
 };
-const SETS={"107":["japan","china","korea","malaysia","france","usa"],"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"104":["japan","korea","china","canada","swiss","usa"]};
+const SETS={"106":["japan","korea","china","germany","france","usa","italy","denmark","malaysia"],"107":["japan","china","korea","malaysia","france","usa"],"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"104":["japan","korea","china","canada","swiss","usa"]};
 const CLS=new URLSearchParams(location.search).get("c");
 const KEYS=Object.keys(D);
 const CHIPS=SETS[CLS]||SETS["104"];
