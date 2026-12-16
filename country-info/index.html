@@ -52,8 +52,8 @@ body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-sele
 .greets .w{font-family:var(--head);font-weight:600;font-size:34px;color:var(--pink);display:flex;align-items:center;gap:8px;cursor:pointer}
 .greets .w .sp{font-size:18px;opacity:.6}
 .greets .w.na{cursor:default}
-.fact{cursor:pointer;background:#FFF8E1;border-radius:12px;padding:6px 14px;font-family:var(--zh);font-size:30px;line-height:1.3;font-weight:500;margin-top:auto}
-.fact b{font-family:var(--head);color:#B8860B;font-size:23px;display:block}
+.fact{cursor:pointer;background:#FFF8E1;border-radius:12px;padding:6px 14px;font-family:var(--zh);font-size:30px;line-height:1.22;font-weight:700;font-weight:500;margin-top:auto}
+.fact b{font-family:var(--head);color:#B8860B;font-size:21px;display:block}
 .fact small{display:block;font-family:var(--body);font-size:27px;color:var(--soft);font-weight:700;margin-top:2px}
 </style>
 </head>
@@ -151,9 +151,9 @@ function pickFact(p,k,cur){ const n=D[k].facts.length;
   return start%n; }
 function showFact(p){ const [z,e]=D[p.dataset.k].facts[+p.dataset.f];
   const f=p.querySelector(".fact"); f.innerHTML=`<b>💡 Did You Know? 你知道嗎？</b>${z}<small>${e}</small>`; fitFact(p,f); }
-function fitFact(p,f){ let z=38,e=22; f.style.fontSize=z+"px"; const sm=f.querySelector("small"); sm.style.fontSize=e+"px";
+function fitFact(p,f){ let z=48,e=21; f.style.fontSize=z+"px"; const sm=f.querySelector("small"); sm.style.fontSize=e+"px";
   const over=()=>{ const g=p.querySelector(".greets"); const fr=f.getBoundingClientRect(); return fr.bottom>p.getBoundingClientRect().bottom-14 || (g && fr.top<g.getBoundingClientRect().bottom+6); };
-  while(over() && z>28){ z--; if(z<34) e=Math.max(18,e-1); f.style.fontSize=z+"px"; sm.style.fontSize=e+"px"; } }
+  while(over() && z>34){ z--; if(z<40) e=Math.max(17,e-1); f.style.fontSize=z+"px"; sm.style.fontSize=e+"px"; } }
 const refit=()=>{ document.querySelectorAll(".panel").forEach(p=>{ const f=p.querySelector(".fact"); if(f&&f.querySelector("small")) fitFact(p,f); }); };
 if(document.fonts) document.fonts.ready.then(refit);
 window.addEventListener("resize",()=>{ document.querySelectorAll(".panel").forEach(p=>{ const f=p.querySelector(".fact"); if(f&&f.querySelector("small")) fitFact(p,f); }); });
