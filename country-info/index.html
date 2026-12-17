@@ -133,8 +133,20 @@ const D={
    langs:[["Danish","丹麥語"]],
    g:[["Hej","dk_hi"],["Tak","dk_ty"],["Farvel","dk_bye"]],
    facts:[["樂高（LEGO）來自丹麥！名字來自丹麥文「leg godt」，意思是「好好玩」。", "LEGO comes from Denmark. The name comes from the Danish \"leg godt,\" which means \"play well.\""], ["丹麥文有三個英文沒有的字母：æ、ø 和 å。", "Danish has three letters English doesn't have: æ, ø and å."], ["丹麥語和瑞典語、挪威語很像，三個國家的人常常聽得懂彼此！", "Danish is close to Swedish and Norwegian. People from the three countries can often understand each other."], ["「Hej」唸起來就像英文的「Hi」！", "\"Hej\" sounds just like the English \"Hi.\""]]},
+ uk:{n:"UK",zh:"英國",flag:"flag_uk.png",alt:["uk","united kingdom","england","britain","great britain","英國"],
+   langs:[["English","英語"]],
+   g:[["Hello","en_hi"],["Thank you","n6"],["Goodbye","n7"]],
+   facts:[["在英國，很多人會說「Cheers」來代替「Thank you」！", "In the UK, many people say \"Cheers\" instead of \"Thank you.\""], ["英國和美國有些字不一樣：電梯在英國叫 lift，在美國叫 elevator。", "Some words are different: an elevator is a \"lift\" in the UK."], ["英文是從英國開始的，現在全世界有超過十億人會說英文！", "English started in England. Now more than a billion people speak it."], ["除了英語，英國還有威爾斯語和蘇格蘭蓋爾語。", "Besides English, the UK also has Welsh and Scottish Gaelic."]]},
+ brazil:{n:"Brazil",zh:"巴西",flag:"flag_brazil.png",alt:["brazil","巴西"],
+   langs:[["Portuguese","葡萄牙語"]],
+   g:[["Olá",""],["Obrigado",""],["Tchau",""]],
+   facts:[["巴西是南美洲唯一說葡萄牙語的國家，其他國家大多說西班牙語！", "Brazil is the only country in South America that speaks Portuguese. Most others speak Spanish."], ["巴西說葡萄牙語的人，比葡萄牙還多！", "More people speak Portuguese in Brazil than in Portugal."], ["說「謝謝」時，男生說「Obrigado」，女生說「Obrigada」！", "To say thank you, boys say \"Obrigado\" and girls say \"Obrigada.\""], ["巴西的「Tchau」（再見）來自義大利文的「Ciao」！", "Brazil's \"Tchau\" (bye) comes from the Italian \"Ciao.\""]]},
+ bhutan:{n:"Bhutan",zh:"不丹",flag:"flag_bhutan.png",alt:["bhutan","不丹"],
+   langs:[["Dzongkha","宗喀語"]],
+   g:[["Kuzuzangpo la",""],["Kadrinchey la",""],["Log jay gay",""]],
+   facts:[["不丹的國語是宗喀語，寫字用的字母跟藏文一樣。", "Bhutan's national language is Dzongkha. It uses the same letters as Tibetan."], ["不丹的學校用英語上課，所以很多不丹人也會說英語！", "Schools in Bhutan teach in English, so many Bhutanese people speak English too."], ["不丹人說話時常在句子後面加「la」，表示有禮貌。", "Bhutanese people often add \"la\" at the end to be polite."], ["「Kuzuzangpo la」的意思是「您身體好」。", "\"Kuzuzangpo la\" means \"You are well.\""]]},
 };
-const SETS={"106":["japan","korea","china","germany","france","usa","italy","denmark","malaysia"],"107":["japan","china","korea","malaysia","france","usa"],"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"104":["japan","korea","china","canada","swiss","usa"]};
+const SETS={"101":["japan","korea","france","germany","uk","brazil","bhutan","italy","usa"],"106":["japan","korea","china","germany","france","usa","italy","denmark","malaysia"],"107":["japan","china","korea","malaysia","france","usa"],"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"104":["japan","korea","china","canada","swiss","usa"]};
 const CLS=new URLSearchParams(location.search).get("c");
 const KEYS=Object.keys(D);
 const CHIPS=SETS[CLS]||SETS["104"];
