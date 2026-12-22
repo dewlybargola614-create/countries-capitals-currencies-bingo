@@ -116,8 +116,16 @@ const D={
   facts:[["梵蒂岡在義大利的羅馬裡面，是天主教教宗住的地方。","Vatican City is inside Rome, Italy. It's where the Pope lives."],["聖誕節時，很多義大利家庭會擺「耶穌誕生」的小模型。","At Christmas, many Italian families set up a small nativity scene."],["很多義大利城市都有守護聖人的節日，會有遊行和煙火。","Many Italian towns have a festival for their patron saint, with parades and fireworks."]]},
  singapore:{n:"Singapore",zh:"新加坡",flag:"flag_singapore.png",alt:["singapore","新加坡"],r:["buddhism","christianity"],
   facts:[["新加坡的國定假日有佛教、基督宗教、伊斯蘭教和印度教的節日！","Singapore's public holidays include Buddhist, Christian, Islamic and Hindu festivals!"],["在新加坡，同一條街上可能有廟、教堂和清真寺。","In Singapore, one street can have a temple, a church and a mosque."],["佛誕節（衛塞節）時，很多新加坡佛教徒會去寺廟祈福。","On Vesak Day (Buddha's Birthday), many Buddhists in Singapore pray at temples."]]},
+ mongolia:{n:"Mongolia",zh:"蒙古",flag:"flag_mongolia.png",alt:["mongolia","蒙古"],r:["buddhism"],
+  facts:[["很多蒙古人信藏傳佛教。","Many Mongolians follow Tibetan Buddhism."],["蒙古人經過山上的石頭堆（敖包）時，會繞著走三圈。","When Mongolians pass a pile of stones (an ovoo) on a hill, they walk around it three times."],["很多蒙古人也相信大自然裡有神靈，例如天空和山。","Many Mongolians also believe nature has spirits, like the sky and the mountains."]]},
+ poland:{n:"Poland",zh:"波蘭",flag:"flag_poland.png",alt:["poland","波蘭"],r:["christianity"],
+  facts:[["波蘭大部分的人是天主教徒，星期天很多人會去教堂。","Most people in Poland are Catholic. Many go to church on Sundays."],["聖誕夜，波蘭人會在餐桌多放一個位子給客人。","On Christmas Eve, Polish families set an extra place at the table for a guest."],["聖誕夜晚餐傳統上不吃肉，常常吃魚，例如鯉魚。","The Christmas Eve dinner traditionally has no meat. People often eat fish, like carp."]]},
+ uae:{n:"UAE",zh:"阿拉伯聯合大公國",flag:"flag_uae.png",alt:["uae","united arab emirates","dubai","阿聯","阿拉伯聯合大公國","阿聯酋","杜拜"],r:["islam"],
+  facts:[["阿聯大部分的人是穆斯林，一天祈禱五次。","Most people in the UAE are Muslim. They pray five times a day."],["齋戒月時，穆斯林從日出到日落不吃東西，也不喝水。","During Ramadan, Muslims don't eat or drink from sunrise to sunset."],["阿布達比有一座超大的清真寺，可以容納四萬多人！","A mosque in Abu Dhabi can hold more than 40,000 people!"]]},
+ iceland:{n:"Iceland",zh:"冰島",flag:"flag_iceland.png",alt:["iceland","冰島"],r:["christianity"],
+  facts:[["冰島大部分的人是基督徒。","Most people in Iceland are Christian."],["冰島有13位「聖誕小子」，會在小孩的鞋子裡放禮物！","Iceland has 13 \"Yule Lads.\" They leave gifts in children's shoes!"],["冰島最高的教堂在首都雷克雅維克。","Iceland's tallest church is in the capital, Reykjavík."]]},
 };
-const SETS={"107":["japan","china","korea","malaysia","france","usa","canada","swiss","spain","thailand","india","germany","italy","singapore"],"104":["japan","korea","china","canada","swiss","usa","france","spain","thailand","india","malaysia","germany","italy","singapore"]};
+const SETS={"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"107":["japan","china","korea","malaysia","france","usa","canada","swiss","spain","thailand","india","germany","italy","singapore"],"104":["japan","korea","china","canada","swiss","usa","france","spain","thailand","india","malaysia","germany","italy","singapore"]};
 const KEYS=Object.keys(D);
 const CLS=new URLSearchParams(location.search).get("c");
 const CHIPS=SETS[CLS]||SETS["104"];
