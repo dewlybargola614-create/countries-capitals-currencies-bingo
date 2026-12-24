@@ -124,8 +124,14 @@ const D={
   facts:[["阿聯大部分的人是穆斯林，一天祈禱五次。","Most people in the UAE are Muslim. They pray five times a day."],["齋戒月時，穆斯林從日出到日落不吃東西，也不喝水。","During Ramadan, Muslims don't eat or drink from sunrise to sunset."],["阿布達比有一座超大的清真寺，可以容納四萬多人！","A mosque in Abu Dhabi can hold more than 40,000 people!"]]},
  iceland:{n:"Iceland",zh:"冰島",flag:"flag_iceland.png",alt:["iceland","冰島"],r:["christianity"],
   facts:[["冰島大部分的人是基督徒。","Most people in Iceland are Christian."],["冰島有13位「聖誕小子」，會在小孩的鞋子裡放禮物！","Iceland has 13 \"Yule Lads.\" They leave gifts in children's shoes!"],["冰島最高的教堂在首都雷克雅維克。","Iceland's tallest church is in the capital, Reykjavík."]]},
+ uk:{n:"UK",s:"the UK",zh:"英國",flag:"flag_uk.png",alt:["uk","united kingdom","england","britain","great britain","英國"],r:["christianity"],
+  facts:[["英國大部分信教的人是基督徒。","Most religious people in the UK are Christian."],["英國的國王和女王，都在倫敦的西敏寺加冕。","British kings and queens are crowned in Westminster Abbey in London."],["英國也有很多穆斯林、印度教徒和錫克教徒。","The UK also has many Muslims, Hindus and Sikhs."]]},
+ brazil:{n:"Brazil",zh:"巴西",flag:"flag_brazil.png",alt:["brazil","巴西"],r:["christianity"],
+  facts:[["巴西是全世界天主教徒最多的國家！","Brazil has more Catholics than any other country!"],["里約熱內盧的山上，有一座很大的耶穌像。","A giant statue of Jesus stands on a mountain in Rio de Janeiro."],["很多巴西人家裡會放十字架或聖母像。","Many Brazilian homes have a cross or a statue of Mary."]]},
+ bhutan:{n:"Bhutan",zh:"不丹",flag:"flag_bhutan.png",alt:["bhutan","不丹"],r:["buddhism"],
+  facts:[["不丹大部分的人信佛教，到處都看得到寺廟和經幡。","Most people in Bhutan are Buddhist. You can see temples and prayer flags everywhere."],["不丹人經過佛塔時，會順時鐘繞著走。","When people in Bhutan pass a stupa, they walk around it clockwise."],["很多不丹家庭，家裡都有一間佛堂。","Many families in Bhutan have a prayer room at home."]]},
 };
-const SETS={"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"107":["japan","china","korea","malaysia","france","usa","canada","swiss","spain","thailand","india","germany","italy","singapore"],"104":["japan","korea","china","canada","swiss","usa","france","spain","thailand","india","malaysia","germany","italy","singapore"]};
+const SETS={"101":["japan","korea","france","germany","uk","brazil","bhutan","italy","usa"],"103":["japan","korea","usa","china","mongolia","poland","singapore","uae","france","india","iceland"],"107":["japan","china","korea","malaysia","france","usa","canada","swiss","spain","thailand","india","germany","italy","singapore"],"104":["japan","korea","china","canada","swiss","usa","france","spain","thailand","india","malaysia","germany","italy","singapore"]};
 const KEYS=Object.keys(D);
 const CLS=new URLSearchParams(location.search).get("c");
 const CHIPS=SETS[CLS]||SETS["104"];
