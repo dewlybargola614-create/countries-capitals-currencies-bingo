@@ -77,6 +77,23 @@ body{font-family:var(--body);color:var(--ink);user-select:none;-webkit-user-sele
 .fact .zt{display:block;font-family:var(--zh);font-weight:500;line-height:1.3}
 .fact b{font-size:24px;margin-bottom:4px}
 .fact small{line-height:1.25;margin-top:6px}
+
+/* layout v4 */
+.panel{border-width:4px;padding-top:14px}
+.panel .num{top:-14px;left:-10px;width:46px;height:46px;border-radius:50%;background:var(--pc);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.18);z-index:2}
+.panel.on{border-color:var(--pc)!important}
+.head{padding-left:22px}
+.head img{border-color:var(--pc)}
+.head .cn{color:var(--pc)}
+.rels.one .rel{justify-content:center}
+.fact .zt,.fact small,.fact b{flex-shrink:0}
+.rel{padding:6px 14px}
+.rel img{width:88px;height:88px}
+.rel .en{font-size:44px}
+.panel.pulse{animation:pulse .5s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.025);box-shadow:0 0 0 10px color-mix(in srgb,var(--pc) 35%,transparent)}}
+.msg{font-family:var(--head);font-weight:600;font-size:26px;color:#D9363E;min-height:32px;text-align:center}
+.msg span{font-family:var(--zh);font-size:22px;margin-left:8px}
 </style>
 </head>
 <body>
@@ -148,27 +165,36 @@ function showFact(p){ const [z,e]=D[p.dataset.k].facts[+p.dataset.f];
   const f=p.querySelector(".fact");
   f.innerHTML=`<b>🏠 Daily Life 宗教與生活</b><span class="zt">${z}</span><small>${e}</small>`;
   const zt=f.querySelector(".zt"), sm=f.querySelector("small");
-  for(let sz=42; sz>=26; sz-=2){ zt.style.fontSize=sz+"px"; sm.style.fontSize=Math.round(sz*0.7)+"px";
+  for(let sz=42; sz>=28; sz-=2){ zt.style.fontSize=sz+"px"; sm.style.fontSize=Math.round(sz*0.7)+"px";
     if(f.scrollHeight<=f.clientHeight+1) break; } }
 function searchView(p,i){
   delete p.dataset.k; delete p.dataset.f;
-  p.style.borderColor="transparent";
+  p.classList.remove("on"); p.style.borderColor="";
   p.innerHTML=`<div class="num">${i+1}</div><div class="search">
     <div class="q">Type your country<span>輸入你的國家</span></div>
-    <input type="text" placeholder="e.g. Japan / 日本" autocomplete="off">
+    <input type="text" placeholder="e.g. Japan / 日本" autocomplete="off"><div class="msg"></div>
     <div class="chips">${CHIPS.map(k=>`<div class="chip" data-k="${k}"><img src="${A+D[k].flag}">${D[k].n}</div>`).join("")}</div></div>`;
   const inp=p.querySelector("input");
-  inp.onkeydown=e=>{ if(e.key==="Enter"){ const k=find(inp.value); if(k) infoView(p,i,k); else { inp.style.borderColor="#d83a3a"; setTimeout(()=>inp.style.borderColor="",600);} } };
+  inp.onkeydown=e=>{ if(e.key==="Enter"){ const k=find(inp.value); if(k) open_(p,i,k); else { inp.style.borderColor="#d83a3a"; setTimeout(()=>inp.style.borderColor="",600);} } };
   inp.oninput=()=>{ const k=find(inp.value); p.querySelectorAll(".chip").forEach(c=>c.style.display=(!inp.value.trim()||c.dataset.k===k||D[c.dataset.k].alt.some(a=>a.includes(inp.value.trim().toLowerCase())))?"flex":"none"); };
-  p.querySelectorAll(".chip").forEach(c=>c.onclick=()=>infoView(p,i,c.dataset.k));
+  p.querySelectorAll(".chip").forEach(c=>c.onclick=()=>open_(p,i,c.dataset.k));
+}
+function open_(p,i,k){
+  const other=[...grid.children].find(q=>q!==p&&q.dataset.k===k);
+  if(!other) return infoView(p,i,k);
+  const n=[...grid.children].indexOf(other)+1;
+  other.classList.remove("pulse"); void other.offsetWidth; other.classList.add("pulse");
+  const m=p.querySelector(".msg"); m.innerHTML=`${D[k].n} is already open in box ${n}!<span>已經在第${n}格了！</span>`;
+  const inp=p.querySelector("input"); inp.value=""; inp.oninput();
+  clearTimeout(p._t); p._t=setTimeout(()=>{ if(m.isConnected) m.innerHTML=""; },3500);
 }
 function infoView(p,i,k){
-  const c=D[k]; p.style.borderColor="#2563C9";
-  const RL=[0,1].map(j=>{const r=c.r[j]; return r?`<div class="rel"><b>${j+1}.</b><img src="img/t_${r}.png"><div><span class="en">${R[r][0]}</span><span class="zh">${R[r][1]}</span></div></div>`:`<div class="rel empty">${j+1}. (none)</div>`}).join("");
+  const c=D[k]; p.classList.add("on");
+  const RL=c.r.map((r,j)=>`<div class="rel">${c.r.length>1?`<b>${j+1}.</b>`:""}<img src="img/t_${r}.png"><div><span class="en">${R[r][0]}</span><span class="zh">${R[r][1]}</span></div></div>`).join("");
   const rn=c.r.map(r=>R[r][0]).join(" and ");
   p.innerHTML=`<div class="num">${i+1}</div><div class="info">
     <div class="head"><img src="${A+c.flag}"><div><div class="cn">${c.n}</div><div class="zhn">${c.zh}</div></div><button class="x">✕ Clear</button></div>
-    <div class="lbl">Major religion(s)<span>主要宗教・符號</span></div><div class="rels">${RL}</div>
+    <div class="lbl">Major religion(s)<span>主要宗教・符號</span></div><div class="rels${c.r.length>1?"":" one"}">${RL}</div>
     <div class="sentence">Some people in <span class="c">${c.s||c.n}</span> follow <span class="r">${rn}</span>.</div>
     <div class="fact"></div></div>`;
   const se=p.querySelector('.sentence'); for(let sz=32; sz>=22; sz--){ se.style.fontSize=sz+'px'; if(se.scrollWidth<=se.clientWidth) break; }
@@ -176,7 +202,8 @@ function infoView(p,i,k){
   p.querySelector(".fact").onclick=()=>{ p.dataset.f=pickFact(p,k,+p.dataset.f); showFact(p); };
   p.querySelector(".x").onclick=()=>searchView(p,i);
 }
-for(let i=0;i<4;i++){ const p=document.createElement("div"); p.className="panel"; grid.appendChild(p); searchView(p,i); }
+const PC=["#2563C9","#E07A1F","#1a9a5c","#8A3FC4"];
+for(let i=0;i<4;i++){ const p=document.createElement("div"); p.className="panel"; p.style.setProperty("--pc",PC[i]); grid.appendChild(p); searchView(p,i); }
 document.getElementById("clear").onclick=()=>[...grid.children].forEach((p,i)=>searchView(p,i));
 function fit(){ const s=Math.min(innerWidth/1920,innerHeight/1080); document.getElementById("stage").style.transform=`translate(-50%,-50%) scale(${s})`; }
 addEventListener("resize",fit);
